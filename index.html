@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chessly</title>
+<meta name="description" content="Game belajar catur berbahasa Indonesia dengan pelatih, teka-teki harian, dan pelajaran pembukaan.">
+<meta name="theme-color" content="#121212">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* satu kolom ala aplikasi HP: status, papan, pelatih, tombol */
+:root{color-scheme:dark;--fh:"Space Grotesk",system-ui,sans-serif;--bg:#121212;--panel:#1e1e1e;--fg:#ececec;--mut:#9a9f9c;--acc:#10b981;--light:#c9d6cd;--dark:#4f7a65;--bad:#f2777a;--warn:#e9b949;--pw:#fff;--pb:#161616}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:460px;margin:auto;padding-top:14px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:baseline}h1{margin:0;font:700 22px var(--fh);color:var(--acc)}#status{color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center}label{white-space:nowrap}input[type=range]{flex:1;min-width:0;accent-color:var(--acc)}
+.bd{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;position:relative;width:100%}
+.sq{border:0;padding:0;background:var(--light);position:relative;min-width:0;min-height:0;cursor:pointer}.sq.d{background:var(--dark)}
+.sq svg{position:absolute;inset:0;width:100%;height:100%;z-index:1}.sq i{position:absolute;font:700 10px/1 Inter,system-ui,sans-serif;font-style:normal;color:var(--dark);pointer-events:none}.sq.d i{color:var(--light)}.sq i.rk{left:3px;top:3px}.sq i.fl{right:3px;bottom:3px}
+.sq.last{box-shadow:inset 0 0 0 40px #e9d44955}.sq.sel{box-shadow:inset 0 0 0 4px var(--acc)}.sq.chk{box-shadow:inset 0 0 14px 6px var(--bad)}
+.sq.to::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#0a3d2c99}.sq.to.occ::after{inset:4%;background:none;border:4px solid #0a3d2c99}
+.arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.coach{background:var(--panel);border-radius:10px;padding:12px 14px;min-height:76px}.tag{font-weight:700;color:var(--acc)}
+button.act{flex:1;background:var(--panel);color:var(--fg);border:1px solid #333;border-radius:8px;padding:11px 4px;font:inherit;cursor:pointer}
+button.act.main{background:var(--acc);border-color:var(--acc);color:#06281c;font-weight:700}button:disabled{opacity:.4}
+#sum{display:flex;flex-wrap:wrap;gap:4px 14px}#sum b{font-variant-numeric:tabular-nums}
+#promo button svg{width:44px;height:44px;vertical-align:middle}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}small{color:var(--mut)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{display:block;width:100%;text-align:left;background:var(--panel);color:var(--fg);border:1px solid #2c2c2c;border-radius:10px;padding:12px 14px;font:inherit;cursor:pointer}
+.card b{font-size:16px}.card small{display:block;margin-top:2px}.chip{font-size:12px;border:1px solid var(--dark);color:var(--acc);border-radius:99px;padding:1px 8px;margin-left:8px}
+#rowA,#rowB,#rowQ{align-items:stretch}
+#lList{display:flex;flex-direction:column;gap:10px}
+#lOpts{display:flex;flex-direction:column;gap:8px}#lOpts button{flex:none;text-align:left;padding:11px 12px}
+#lOpts button.ok{border-color:var(--acc);background:#0f3d2e}#lOpts button.no{border-color:var(--bad);background:#3a1c1d}#lOpts.done button{pointer-events:none}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid #2c2c2c;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#tabs div{max-width:460px;margin:auto;display:flex;gap:8px}
+#tabs button{flex:1;background:none;border:0;color:var(--mut);font:inherit;padding:10px 0;border-radius:8px;cursor:pointer}#tabs button.on{color:var(--acc);font-weight:700}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:8px 0}
+#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2{margin:0;font:700 22px/1.25 var(--fh)}h3{margin:6px 0 0;font:700 16px var(--fh)}
+.hero{background:var(--panel);border:1px solid #2c2c2c;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.hi{color:var(--mut)}.hero .card{background:var(--bg)}.link{background:none;border:0;color:var(--mut);font:inherit;text-decoration:underline;cursor:pointer;padding:4px 0;align-self:center}#rowP{align-items:stretch}.lvrow{display:flex;gap:12px;align-items:center}
+.lvl{width:48px;height:48px;border-radius:50%;background:#0f3d2e;border:2px solid var(--acc);display:grid;place-items:center;font:700 20px var(--fh);color:var(--acc);flex:none}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bar{height:8px;background:#2c2c2c;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;min-width:0}
+.mini svg{width:26px;height:26px;fill:#4a4f4c;flex:none}.mini.on svg{fill:var(--warn)}.mini b{font:700 18px var(--fh)}
+.card.go{display:flex;align-items:center;gap:12px}.go .ic{width:44px;height:44px;border-radius:10px;background:#0f3d2e;display:grid;place-items:center;flex:none}
+.go .ic svg{width:34px;height:34px}.go b{display:block}.go .chev{font-size:24px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles div{background:var(--panel);border-radius:10px;padding:12px 6px;text-align:center}
+.tiles b{display:block;font:700 22px var(--fh);font-variant-numeric:tabular-nums}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bdg{background:var(--panel);border-radius:10px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bdg .ic{width:44px;height:44px;border-radius:50%;background:#0f3d2e;border:2px solid var(--acc);display:grid;place-items:center}.bdg .ic svg{width:30px;height:30px}
+.bdg.off{opacity:.5}.bdg.off .ic{background:#2a2a2a;border-color:#444;filter:grayscale(1)}.bdg b{font-size:13px;line-height:1.2}.bdg small{font-size:11px;line-height:1.25}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:#0f3d2e;border:1px solid var(--acc);padding:8px 14px;border-radius:99px;z-index:6;max-width:calc(100% - 32px);font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+#tabs span{font-size:11px}
+[hidden]{display:none!important}
+
+body{margin:0}:root{padding-top:env(safe-area-inset-top,0px)}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Chessly</h1><span id="status" aria-live="polite"></span></header>
+<section id="home" class="stack"></section>
+<section id="play" class="stack" hidden>
+<div class="row"><label for="elo">Bot ±<b id="eloV">800</b> Elo</label><input id="elo" type="range" min="400" max="1400" step="100" value="800"></div>
+<div id="board" class="bd"></div>
+<div id="coach" class="coach" aria-live="polite"><div id="tag" class="tag"></div><div id="say"></div></div>
+<div class="row" id="promo" hidden></div>
+<div id="sum" hidden></div>
+<div class="row" id="revBar" hidden><button class="act" id="prev" aria-label="Langkah sebelumnya">◀</button><button class="act main" id="retry">Coba Lagi</button><button class="act" id="next" aria-label="Langkah berikutnya">▶</button><button class="act" id="close">Tutup</button></div>
+<div class="row" id="playBar"><button class="act main" id="hint">Petunjuk</button><button class="act" id="undo">Batalkan</button><button class="act" id="review">Ulasan</button></div>
+<div class="row"><button class="act" id="newW">Baru: Putih</button><button class="act" id="newB">Baru: Hitam</button><button class="act" id="snd">Suara: nyala</button></div>
+</section>
+<section id="puz" class="stack" hidden>
+<div id="pBoard" class="bd"></div>
+<div class="coach" aria-live="polite"><div id="pTag" class="tag"></div><div id="pSay"></div></div>
+<div class="row" id="rowP"><button class="act main" id="pHint">Petunjuk</button><button class="act" id="pNext">Soal lain</button><button class="act" id="pDaily">Harian</button></div>
+</section>
+<section id="learn" class="stack" hidden>
+<div id="lList"></div>
+<div id="lLesson" class="stack" hidden>
+<div id="lBoard" class="bd"></div>
+<div class="coach" aria-live="polite"><div id="lTag" class="tag"></div><div id="lSay"></div></div>
+<div id="lOpts" hidden></div>
+<div class="row" id="rowA"><button class="act" id="bPrev" aria-label="Langkah sebelumnya">◀</button><button class="act" id="bNext" aria-label="Langkah berikutnya">▶</button><button class="act main" id="bPractice">Latihan</button><button class="act main" id="bHint">Petunjuk</button><button class="act" id="bWatch">Tonton</button></div>
+<div class="row" id="rowB"><button class="act" id="bPlay">Coba Lawan Bot</button><button class="act" id="bQuiz">Kuis</button><button class="act" id="bBack">Daftar</button></div>
+<div class="row" id="rowQ" hidden><button class="act main" id="qNext">Lanjut</button><button class="act" id="qBack">Daftar</button></div>
+</div>
+</section>
+<small>Versi 6. Progres dan game tersimpan di perangkat ini. Elo dan skor akurasi masih perkiraan.</small>
+<small id="eng"></small>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<nav id="tabs" aria-label="Menu"><div><button id="tHome" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Beranda</span></button><button id="tPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>Main</span></button><button id="tPuz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Teka-teki</span></button><button id="tLearn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Belajar</span></button></div></nav>
+<script>
+// papan 64 petak, indeks 0 = a8
+const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
+const DIR={n:[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]],b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};
+DIR.q=DIR.k=DIR.b.concat(DIR.r);
+function fromFEN(f){const [pl,t,c,e,h]=f.split(' ');const b=[];for(const ch of pl){if(ch==='/')continue;if(+ch)for(let i=0;i<+ch;i++)b.push('');else b.push(ch)}
+return {b,w:t==='w',c:c==='-'?'':c,ep:e==='-'?-1:'abcdefgh'.indexOf(e[0])+(8-e[1])*8,half:+h||0}}
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const isW=p=>p!==''&&p<'a';
+const on=(x,y)=>x>=0&&x<8&&y>=0&&y<8;
+function attacked(b,s,byW){const x=s%8,y=s>>3,P=c=>byW?c.toUpperCase():c;
+ const py=y+(byW?1:-1);for(const dx of[-1,1])if(on(x+dx,py)&&b[py*8+x+dx]===P('p'))return true;
+ for(const[dx,dy]of DIR.n)if(on(x+dx,y+dy)&&b[(y+dy)*8+x+dx]===P('n'))return true;
+ for(const[dx,dy]of DIR.q){let i=x+dx,j=y+dy,d=1;while(on(i,j)){const p=b[j*8+i];if(p){if(isW(p)===byW){const k=p.toLowerCase();if(k==='q'||(d===1&&k==='k')||k===(dx&&dy?'b':'r'))return true}break}i+=dx;j+=dy;d++}}
+ return false}
+const inCheck=(P,w=P.w)=>attacked(P.b,P.b.indexOf(w?'K':'k'),!w);
+function pseudo(P){const{b,w}=P,out=[];
+ for(let s=0;s<64;s++){const p=b[s];if(!p||isW(p)!==w)continue;const k=p.toLowerCase(),x=s%8,y=s>>3;
+  if(k==='p'){const d=w?-1:1,add=(t,f)=>{if(t>>3===0||t>>3===7)for(const pr of'qrbn')out.push({f:s,t,pr});else out.push({f:s,t,...f})};
+   if(!b[s+8*d]){add(s+8*d);if(y===(w?6:1)&&!b[s+16*d])out.push({f:s,t:s+16*d,dbl:true})}
+   for(const dx of[-1,1]){if(!on(x+dx,y+d))continue;const t=(y+d)*8+x+dx;if(b[t]&&isW(b[t])!==w)add(t);else if(t===P.ep)out.push({f:s,t,ep:true})}
+   continue}
+  const slide=k==='b'||k==='r'||k==='q';
+  for(const[dx,dy]of DIR[k]){let i=x+dx,j=y+dy;while(on(i,j)){const t=j*8+i;if(b[t]&&isW(b[t])===w)break;out.push({f:s,t});if(b[t]||!slide)break;i+=dx;j+=dy}}
+  if(k==='k'&&s===(w?60:4)&&!attacked(b,s,!w)){const R=w?'R':'r';
+   if(P.c.includes(w?'K':'k')&&b[s+3]===R&&!b[s+1]&&!b[s+2]&&!attacked(b,s+1,!w))out.push({f:s,t:s+2,castle:true});
+   if(P.c.includes(w?'Q':'q')&&b[s-4]===R&&!b[s-1]&&!b[s-2]&&!b[s-3]&&!attacked(b,s-1,!w))out.push({f:s,t:s-2,castle:true})}
+ }return out}
+function make(P,m){const b=P.b.slice(),p=b[m.f],cap=b[m.t];b[m.t]=m.pr?(P.w?m.pr.toUpperCase():m.pr):p;b[m.f]='';
+ if(m.ep)b[m.t+(P.w?8:-8)]='';
+ if(m.castle){const k=m.t>m.f,rf=k?m.f+3:m.f-4,rt=k?m.f+1:m.f-1;b[rt]=b[rf];b[rf]=''}
+ let c=P.c;if(c)for(const[s,l]of[[60,'KQ'],[4,'kq'],[63,'K'],[56,'Q'],[7,'k'],[0,'q']])if(m.f===s||m.t===s)for(const ch of l)c=c.replace(ch,'');
+ return{b,w:!P.w,c,ep:m.dbl?(m.f+m.t)/2:-1,half:(cap||p.toLowerCase()==='p')?0:P.half+1}}
+const legal=P=>pseudo(P).filter(m=>!inCheck(make(P,m),P.w));
+function evaluate(P){let s=0,np=0;for(const p of P.b)if(p&&!'pk'.includes(p.toLowerCase()))np+=VAL[p.toLowerCase()];
+ const end=np<2600;
+ for(let i=0;i<64;i++){const p=P.b[i];if(!p)continue;const k=p.toLowerCase(),w=isW(p),x=i%8,y=w?i>>3:7-(i>>3),c=6-Math.abs(x-3.5)-Math.abs(y-3.5);
+  let v=VAL[k];
+  if(k==='p')v+=(6-y)*(end?14:5)+((x===3||x===4)&&y<6?(6-y)*6:0)-(!end&&x===5&&y<6?35:0);
+  else if(k==='n')v+=c*10-25;else if(k==='b')v+=c*6-12-(y===7?12:0);
+  else if(k==='q')v+=c*2;else if(k==='r')v+=y===1?20:0;
+  else v+=end?c*10:(y===7?(x===6||x===2?40:x===4?0:10):-30*(7-y));
+  s+=w?v:-v}
+ return P.w?s:-s}
+const order=(P,ms)=>{const sc=m=>(P.b[m.t]?10*VAL[P.b[m.t].toLowerCase()]-VAL[P.b[m.f].toLowerCase()]/10+1000:0)+(m.pr==='q'?900:0);return ms.sort((a,b)=>sc(b)-sc(a))};
+let deadline=Infinity,nodes=0;
+function quiet(P,a,b,d){const st=evaluate(P);if(st>=b||d>5)return st;if(st>a)a=st;
+ for(const m of order(P,pseudo(P).filter(m=>P.b[m.t]||m.pr==='q'))){const n=make(P,m);if(inCheck(n,P.w))continue;const v=-quiet(n,-b,-a,d+1);if(v>=b)return v;if(v>a)a=v}return a}
+function search(P,d,a,b,ply){if((++nodes&511)===0&&Date.now()>deadline)throw'time';
+ if(P.half>=100)return 0;
+ if(d<=0)return quiet(P,a,b,0);
+ let any=false;for(const m of order(P,pseudo(P))){const n=make(P,m);if(inCheck(n,P.w))continue;any=true;const v=-search(n,d-1,-b,-a,ply+1);if(v>=b)return v;if(v>a)a=v}
+ if(!any)return inCheck(P)?-100000+ply:0;return a}
+// nilai tiap langkah di akar, diperdalam sampai batas waktu
+function analyse(P,maxD,ms){let res=order(P,legal(P)).map(m=>({m,v:0}));
+ for(let d=1;d<=maxD;d++){deadline=d===1?Infinity:Date.now()+ms;
+  try{const cur=res.map(({m})=>({m,v:-search(make(P,m),d-1,-Infinity,Infinity,1)}));res=cur.sort((a,b)=>b.v-a.v)}catch(e){if(e!=='time')throw e;break}}
+ deadline=Infinity;return res}
+
+const LESSONS=[
+{id:"it",name:"Italian Game",side:"w",blurb:"Pembukaan klasik untuk Putih: kembangkan bidak dengan cepat dan bidik titik lemah f7.",
+steps:[
+{m:"e2e4",t:"Pion e4 merebut tengah papan dan membuka jalan untuk Gajah dan Menteri. Awal yang klasik dan aman."},
+{m:"e7e5",t:"Hitam meniru Putih dan ikut menguasai tengah."},
+{m:"g1f3",t:"Kuda keluar sambil menyerang pion e5. Kembangkan bidak kecil dulu, baru yang besar."},
+{m:"b8c6",t:"Hitam menjaga pion e5 dengan Kuda."},
+{m:"f1c4",t:"Gajah membidik f7, titik terlemah Hitam karena hanya dijaga Raja. Inilah ciri khas Italian Game."},
+{m:"f8c5",t:"Hitam membalas dengan Gajah yang membidik f2, titik lemah Putih."},
+{m:"c2c3",t:"Pion c3 menyiapkan d4 untuk merebut pusat sekaligus mengusir Gajah Hitam dari c5."}],
+quiz:[
+{pos:2,q:"Putih ingin mengembangkan Kuda sambil menyerang pion e5. Kuda mana ke mana?",o:["Kuda g1 ke f3","Kuda g1 ke h3","Kuda b1 ke a3"],a:0,e:"Kuda f3 keluar ke tengah dan menyerang e5. Kuda di pinggir papan kurang berguna."},
+{pos:4,q:"Gajah Putih ke c4. Titik lemah Hitam mana yang dibidik?",o:["Pion h7","Pion f7","Pion b7"],a:1,e:"Pion f7 di awal permainan hanya dijaga Raja, jadi jadi sasaran empuk."},
+{pos:6,q:"Kenapa Putih memainkan c3?",o:["Supaya Menteri bisa ke a5","Supaya Raja bisa rokade panjang","Menyiapkan d4 untuk merebut pusat dan mengusir Gajah"],a:2,e:"Setelah c3, pion d4 bisa menyerang pusat dan Gajah c5 Hitam harus pergi."}]},
+{id:"qg",name:"Queen's Gambit",side:"w",blurb:"Pembukaan favorit juara dunia untuk Putih: tawarkan pion c demi menguasai pusat.",
+steps:[
+{m:"d2d4",t:"Pion d4 menguasai tengah dan dijaga oleh Menteri."},
+{m:"d7d5",t:"Hitam menjawab dengan pion tengah juga."},
+{m:"c2c4",t:"Inilah gambitnya: Putih menawarkan pion c. Kalau Hitam memakannya, Putih bisa merebutnya kembali sambil menguasai pusat."},
+{m:"e7e6",t:"Hitam menolak tawaran dan menjaga pion d5. Hanya saja Gajah petak terangnya (c8) jadi tertutup pion e6."},
+{m:"b1c3",t:"Kuda keluar dan menambah tekanan ke pion d5."},
+{m:"g8f6",t:"Hitam mengembangkan Kuda dan ikut menjaga d5."},
+{m:"c1g5",t:"Gajah menekan Kuda f6 yang menjaga d5. Kalau Kuda terusir, pion d5 mudah diserang."}],
+quiz:[
+{pos:2,q:"Kenapa 2.c4 disebut gambit?",o:["Putih menawarkan pion c. Kalau dimakan, Putih bisa merebutnya kembali sambil menguasai pusat","Putih langsung memakan pion d5","Putih menukar Menteri dengan Menteri"],a:0,e:"Gambit berarti mengorbankan sesuatu demi keuntungan lain. Di sini pion c4 bisa direbut kembali."},
+{pos:4,q:"Hitam main e6 dan tidak memakan pion c4. Apa nama variasinya?",o:["Sicilian Defense","Queen's Gambit Declined (ditolak)","Queen's Gambit Accepted (diterima)"],a:1,e:"Declined artinya Hitam menolak tawaran pion. Kalau Hitam memakan c4, namanya Accepted."},
+{pos:6,q:"Gajah ke g5 menekan bidak Hitam yang mana?",o:["Pion h7","Raja Hitam","Kuda f6, penjaga pion d5"],a:2,e:"Kuda f6 ikut menjaga d5. Kalau ditekan, pusat Hitam jadi goyah."}]},
+{id:"si",name:"Sicilian Defense",side:"b",blurb:"Pembukaan tajam untuk Hitam melawan 1.e4: tidak meniru Putih, permainan jadi tidak seimbang.",
+steps:[
+{m:"e2e4",t:"Putih membuka dengan pion e4."},
+{m:"c7c5",t:"Sicilian dimulai. Pion c5 melawan pusat dari samping dan menjaga petak d4, tanpa meniru Putih. Posisinya jadi tidak seimbang dan enak untuk menyerang."},
+{m:"g1f3",t:"Putih mengembangkan Kuda dan menyiapkan d4."},
+{m:"d7d6",t:"Pion d6 menjaga petak e5 dan membuka jalan untuk Gajah c8."},
+{m:"d2d4",t:"Putih membuka pusat dengan d4."},
+{m:"c5d4",t:"Hitam menukar pion pinggir (c) dengan pion tengah Putih (d). Pertukaran ini menguntungkan Hitam."},
+{m:"f3d4",t:"Putih mengambil balik dengan Kuda, yang kini bertengger di tengah."},
+{m:"g8f6",t:"Kuda f6 menyerang pion e4 dan ikut mengembangkan pasukan."},
+{m:"b1c3",t:"Putih menjaga e4 dengan Kuda lain. Dari sini ada banyak cabang, misalnya Najdorf dengan ...a6."}],
+quiz:[
+{pos:1,q:"Hitam menjawab 1.e4 dengan c5, bukan e5. Apa untungnya?",o:["Langsung menyerang Raja Putih","Melawan pusat dari samping dan membuat posisi tidak simetris","Membuka jalan rokade panjang"],a:1,e:"Dengan c5 Hitam menguasai d4 dan mengajak Putih bermain tajam."},
+{pos:5,q:"Putih main d4, lalu Hitam menukar dengan cxd4. Apa idenya?",o:["Menukar pion pinggir dengan pion tengah Putih","Memakan Menteri Putih","Menyiapkan rokade pendek"],a:0,e:"Hitam menukar pion c yang kurang penting dengan pion tengah Putih."},
+{pos:7,q:"Hitam akan memainkan Kuda ke f6. Apa yang diserang Kuda itu?",o:["Menteri Putih","Pion h2 Putih","Pion e4 Putih"],a:2,e:"Kuda f6 menyerang pion e4, sehingga Putih harus menjaganya."}]},
+{id:"fr",name:"French Defense",side:"b",blurb:"Pembukaan kokoh untuk Hitam melawan 1.e4: bangun benteng pion lalu serang pusat dengan d5.",
+steps:[
+{m:"e2e4",t:"Putih membuka dengan pion e4."},
+{m:"e7e6",t:"French dimulai. Pion e6 menyiapkan d5 untuk melawan pusat Putih. Hasilnya benteng pion yang kokoh."},
+{m:"d2d4",t:"Putih menguasai tengah dengan dua pion."},
+{m:"d7d5",t:"Sekarang Hitam menantang pion e4 Putih, dan pion d5 dijaga oleh pion e6."},
+{m:"b1c3",t:"Kuda menjaga e4 dan menambah tekanan ke d5."},
+{m:"g8f6",t:"Kuda menyerang e4 dan ikut menjaga d5."},
+{m:"c1g5",t:"Gajah menekan Kuda f6, penjaga pion d5."},
+{m:"f8e7",t:"Gajah e7 menjaga Kuda dan bersiap rokade. Gajah petak gelap ini aktif, sedangkan Gajah c8 masih tertutup pion e6."}],
+quiz:[
+{pos:1,q:"Hitam main e6. Apa yang sedang disiapkan?",o:["Menteri keluar cepat","Rokade panjang","Pion d5 untuk menantang pion e4 Putih"],a:2,e:"Pion e6 akan menjaga d5, jadi Hitam bisa menantang pusat dengan aman."},
+{pos:4,q:"Pion e6 menghalangi satu Gajah Hitam. Yang mana?",o:["Gajah petak terang (c8)","Gajah petak gelap (f8)","Keduanya"],a:0,e:"Jalan Gajah c8 tertutup pion e6. Ini tantangan khas French dan harus dicarikan solusinya."},
+{pos:7,q:"Gajah Putih menekan Kuda f6. Langkah Hitam yang umum?",o:["Pion a7 ke a6","Gajah f8 ke e7","Pion h7 ke h5"],a:1,e:"Gajah e7 menjaga Kuda f6 dan membuka jalan rokade."}]}
+];
+
+const PUZZLES=[{"f":"5rk1/3P4/1Q6/3P4/8/3qpn2/5P2/5R1K b - - 0 1","n":1,"s":["d3f1"]},{"f":"3k4/2r5/4Q2R/5pP1/P7/4B3/5P2/R3KBq1 w - - 0 1","n":1,"s":["h6h8"]},{"f":"3k1r2/2R2B2/8/p5pp/3PPQ2/8/P6P/5RK1 w - - 0 1","n":1,"s":["f4d6"]},{"f":"8/1kB2p2/2Np1b2/3P2p1/R5B1/2P5/5P2/1K5R w - - 0 1","n":1,"s":["a4a7"]},{"f":"5r1k/5p2/1q5B/pp1P4/6Q1/5B2/1P3R1P/R5K1 w - - 0 1","n":1,"s":["g4g7"]},{"f":"6kr/R4p2/2P5/3Q3p/1P4Pq/8/2P2PKb/5R2 w - - 0 1","n":1,"s":["d5f7"]},{"f":"2r2rk1/3R1p2/4q3/p3P2p/3R1n1P/3n2K1/5P2/3Q4 b - - 0 1","n":1,"s":["e6h3"]},{"f":"7k/7p/1r2pP1B/4Q2Q/bP5P/8/2P2RP1/R5K1 w - - 0 1","n":1,"s":["f6f7"]},{"f":"r4rk1/5p2/1p1R1b2/p3nP1p/7P/2p3n1/2q5/6K1 b - - 0 1","n":1,"s":["e5f3"]},{"f":"7k/3r1B2/r5P1/4b3/pQPp1q2/3P2N1/5P1P/4RK2 w - - 0 1","n":1,"s":["b4f8"]},{"f":"r3r2k/5Q2/2N2q2/pPRb4/3B4/7P/PP3P2/2K4R w - - 0 1","n":1,"s":["d4f6"]},{"f":"r5k1/7p/1pn5/pP1p4/P3q3/1P2P2p/3B4/RQ4K1 b - - 0 1","n":1,"s":["e4g2"]},{"f":"2rr2k1/1pp2pp1/8/p1Qbn1qP/P7/8/3pBP2/5K2 b - - 0 1","n":1,"s":["g5g2"]},{"f":"2rr2k1/5pp1/1p6/p1pbn1qP/P7/2Q5/3pBP2/5K2 b - - 0 1","n":1,"s":["g5g2"]},{"f":"5rk1/Q4p2/4p3/3pP1Pp/Rb2q3/4P3/4r1P1/2K2B1R b - - 0 1","n":1,"s":["e4c2"]},{"f":"r2q1r2/1p2pk2/8/P1pPb2P/2P3Qp/P7/5P2/4K2R w K - 0 1","n":1,"s":["g4g6"]},{"f":"r5k1/3b4/3qp2Q/1p6/pP6/2BP3P/3P1PP1/1RK4R w - - 0 1","n":1,"s":["h6g7"]},{"f":"6k1/5p1p/1r5P/p1p1p3/4P1n1/2PQB3/1rq2P2/R4RK1 w - - 0 1","n":1,"s":["d3d8"]},{"f":"r2k1r2/2p5/4B1pp/1Qb1q3/p2p2P1/5P2/2P2P1P/2K4R w - - 0 1","n":1,"s":["b5d7"]},{"f":"r2qr2k/3b1Q2/2p5/ppR1N3/3B4/7P/PPP2P2/2K4R w - - 0 1","n":1,"s":["e5g6"]},{"f":"2r2rk1/Q4p2/4p3/3pP1Pp/Rb2q3/4P3/2P1P1P1/2K2B1R b - - 0 1","n":1,"s":["e4c2"]},{"f":"3rr2k/3p3P/8/BPbnpp1P/R3b1Q1/4P3/5P1q/5KR1 w - - 0 1","n":1,"s":["g4g7"]},{"f":"1rk2b1r/1qp2p1p/3p4/pB4P1/P2QR3/4B3/1PP2P2/R3K3 w - - 0 1","n":1,"s":["e4e8"]},{"f":"3rr2k/3p1p1P/8/1Pb1p2P/Rn2b1Q1/2N1P3/3B1P1q/5KR1 w - - 0 1","n":1,"s":["g4g7"]},{"f":"r5kr/3b1N2/q3pQ1p/1p6/pP6/2BP3P/3P1PP1/1RK4R w - - 0 1","n":1,"s":["f6g7"]},{"f":"r4k1r/3b1p2/3qpQ1p/1p2N3/pP6/2BP3P/3P1PP1/1R1K3R w - - 0 1","n":1,"s":["f6f7"]},{"f":"r4rk1/1pQ2pp1/8/p2q3p/Pb1nb3/7P/1P3PP1/R1K2B1R b - - 0 1","n":1,"s":["d4b3"]},{"f":"2kr2r1/1pp2p1p/5q2/1P4P1/1b2p3/3nP3/bP2N1PP/1R1Q2KR b - - 0 1","n":1,"s":["f6f2"]},{"f":"1r3r1k/5p1P/1p1p4/p1pbp3/PnP1PQ1B/1P6/3NBP2/R5KR w - - 0 1","n":1,"s":["h4f6"]},{"f":"2kr3r/4p2p/p1p1p1p1/B3P1bP/P1P1n1P1/1P1n4/2QP1q2/1R5K b - - 0 1","n":1,"s":["e4g3"]},{"f":"r4rk1/2pb1p2/4p1pp/RP5P/3nP1Pq/1PP1P1R1/3B4/3QKB2 b - - 0 1","n":1,"s":["h4g3"]},{"f":"3qk2r/3bp1b1/2p1p3/rpB1p1Np/4N1n1/2PP1Q2/5PPP/R4RK1 w k - 0 1","n":1,"s":["f3f7"]},{"f":"rq3rk1/2pb1p1p/1p3B2/pP1P2p1/8/P1N3PP/1nP1N3/R1Q2RK1 w - - 0 1","n":1,"s":["c1g5"]},{"f":"r4knr/1pp2ppp/8/PBb1P1q1/2p1p3/2N1P2b/P1Q2P1P/R2R3K b - - 0 1","n":1,"s":["g5g2"]},{"f":"r2q1rk1/2p1bp2/1p2b3/p2NP2p/PnP1Q1Pp/1P1B1N1P/5P2/2R2RK1 w - - 0 1","n":1,"s":["e4h7"]},{"f":"2r2rk1/1bpp1p2/1p1bpqp1/pP2n2p/P2QP2P/2N1B1P1/2P1NP2/3RKB1R b K - 0 1","n":1,"s":["e5f3"]},{"f":"5rk1/8/3P4/2QP4/3np1q1/8/5P2/5R1K b - - 0 1","n":2,"s":["g4h3"]},{"f":"2r3k1/4pR2/1Q6/rPpP3P/8/P7/5P2/4K3 w - - 0 1","n":2,"s":["b6g6"]},{"f":"6k1/R4p2/2P4r/3Q3P/1P5q/8/2P2PKb/5R2 w - - 0 1","n":2,"s":["d5f7"]},{"f":"3Q4/6k1/5p2/4B1Pp/p2p3P/1q1B4/1P3P2/5RK1 w - - 0 1","n":2,"s":["d8f6"]},{"f":"8/1kp2p2/2Np1b2/B2P2p1/R5B1/8/2P2P2/1K5R w - - 0 1","n":2,"s":["a4b4"]},{"f":"r6k/5p2/8/ppqP4/4BBQ1/8/1P3R1P/R5K1 w - - 0 1","n":2,"s":["f4e5"]},{"f":"7R/3k1p2/4b3/p5pp/4Bb1R/1P3N2/3r1qP1/K7 b - - 0 1","n":2,"s":["d2a2"]},{"f":"r3q1k1/2p3P1/p4P2/Pp2B3/1n6/3b4/7r/R2QK3 b - - 0 1","n":2,"s":["e8e5"]},{"f":"3Q4/6k1/5p2/1p2B1Pp/r2p3P/1q1B4/1P3P2/R4RK1 w - - 0 1","n":2,"s":["d8f6"]},{"f":"4Qrk1/8/5P1p/p2p2p1/3P4/2p5/P3nP1P/R4R1K w - - 0 1","n":2,"s":["e8g6"]},{"f":"1rk5/2p1Q3/3p3p/PB1q1pP1/P6R/4B3/2P2P2/R3K3 w - - 0 1","n":2,"s":["b5a6"]},{"f":"3rk2r/3b1ppp/8/p1P5/4Bb2/1P6/3q1PP1/K5NR b k - 0 1","n":2,"s":["f4e5"]},{"f":"r3k2r/1B1b1ppp/8/p1P5/5b2/1P6/3q1PP1/K5NR b kq - 0 1","n":2,"s":["f4e5"]},{"f":"1rk5/2p1Q2p/3p1p2/pB1q2P1/PP2R3/4B3/2P2P2/R3K3 w - - 0 1","n":2,"s":["b5a6"]},{"f":"1rk5/2p1Qp1p/3p4/pB1q2P1/P3R3/4B3/1PP2P2/R3K3 w - - 0 1","n":2,"s":["b5a6"]},{"f":"2kr4/5p1p/1p6/1r2q3/1bp5/1b1nPQN1/6PP/R5KR w - - 0 1","n":2,"s":["f3c6"]},{"f":"4R3/2q2pk1/1r1p4/p2p2P1/2PP2Rn/2B2Q2/1P3P1r/4K3 w - - 0 1","n":2,"s":["f3f6"]},{"f":"r4rk1/1p1Q1p2/3b4/pB2q1pp/P3b3/6RP/2n2P2/2K5 b - - 0 1","n":2,"s":["e5a1"]},{"f":"r4rk1/3Qbp2/1p6/p3q1pp/P1B1b2P/6R1/2n2P2/2K5 b - - 0 1","n":2,"s":["e5a1"]},{"f":"6k1/5p1p/1r5P/p1p1p3/q3P1n1/2PQB3/1rP2P2/2R2RK1 w - - 0 1","n":2,"s":["d3d8"]},{"f":"r2q2kr/p4p2/b4p2/Ppp4p/4QB2/1B6/5PPP/R5K1 w - - 0 1","n":2,"s":["e4g6"]},{"f":"r2q2kr/pp3p2/b4p2/2p4p/P3QB2/1B6/5PPP/R5K1 w - - 0 1","n":2,"s":["e4g6"]},{"f":"r4k2/4ppr1/2Q1b1p1/7P/pP1PN2P/n7/4PPB1/4K2R w K - 0 1","n":2,"s":["c6a8"]},{"f":"6k1/1r3p1p/2p1q2P/p3p1B1/P3P1n1/2P5/1rPQ1P2/2R2RK1 w - - 0 1","n":2,"s":["d2d8"]},{"f":"6k1/5p1p/1rp1q2P/p3p1B1/P3P1n1/2P5/1rPQ1P2/3R1RK1 w - - 0 1","n":2,"s":["d2d8"]},{"f":"r4k1r/3b1N2/q3pQ1p/1p6/pP6/2BP3P/3P1PP1/1R1K3R w - - 0 1","n":2,"s":["f7d6"]},{"f":"2k1r2r/4p2p/p1p1p1pP/B3n3/P1PPnq2/1P2b3/2Q3K1/1R6 b - - 0 1","n":2,"s":["f4f3"]},{"f":"r2r2k1/1pp2ppp/2n5/p2b4/P5PP/4p2N/2pNBP2/q1Q2K2 b - - 0 1","n":2,"s":["a1c1"]},{"f":"2kr4/pppbbpp1/5q2/1P1P2nr/2P5/P3p3/R3P1KP/3Q1BR1 b - - 0 1","n":2,"s":["f6f2"]},{"f":"3r2kr/3PQpp1/5q2/pP1p2Np/3n1B1P/2PB2P1/1P3P1K/R4R2 w - - 0 1","n":2,"s":["e7e8"]}];
+
+/* ---- Stockfish (opsional): dimuat dari berkas lokal atau CDN. Kalau gagal, mesin bawaan dipakai ---- */
+const SF={ok:false,state:'memuat',err:'',w:null,fails:0,busy:Promise.resolve()};
+const SF_URLS=['stockfish.js','https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js','https://unpkg.com/stockfish.js@10.0.2/stockfish.js'];
+const uciOf=m=>'abcdefgh'[m.f%8]+(8-(m.f>>3))+'abcdefgh'[m.t%8]+(8-(m.t>>3))+(m.pr||'');
+function toFEN(P){const r=[];for(let y=0;y<8;y++){let s='',e=0;for(let x=0;x<8;x++){const p=P.b[y*8+x];if(!p)e++;else{if(e)s+=e;e=0;s+=p}}if(e)s+=e;r.push(s)}
+ return r.join('/')+' '+(P.w?'w':'b')+' '+(P.c||'-')+' '+(P.ep>=0?'abcdefgh'[P.ep%8]+(8-(P.ep>>3)):'-')+' '+(P.half||0)+' 1'}
+function engUpdate(){const e=document.getElementById('eng');if(!e)return;
+ e.textContent=SF.ok?'Mesin: Stockfish':SF.state==='memuat'?'Mesin: memuat Stockfish…':'Mesin: bawaan'+(SF.err?' (Stockfish gagal dimuat: '+SF.err+')':'')}
+function failSF(e){SF.fails++;SF.err=String(e&&e.message||e);if(SF.fails>=2){SF.ok=false;SF.state='bawaan';try{SF.w.terminate()}catch(x){}}engUpdate()}
+SF.init=async function(){const errs=[];
+ for(const url of SF_URLS){
+  try{const r=await fetch(url);if(!r.ok)throw new Error(url.split('/').pop()+' '+r.status);
+   const txt=await r.text();if(txt.length<100000)throw new Error('berkas terlalu kecil');
+   const w=new Worker(URL.createObjectURL(new Blob([txt],{type:'text/javascript'})));SF.w=w;
+   await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('waktu habis')),30000);
+    w.onmessage=e=>{if(String(e.data).includes('uciok')){clearTimeout(to);res()}};
+    w.onerror=e=>{clearTimeout(to);rej(new Error(e.message||'worker galat'))};w.postMessage('uci')});
+   w.onerror=null;w.postMessage('setoption name Hash value 16');SF.ok=true;SF.state='Stockfish';SF.err='';engUpdate();return true}
+  catch(e){let h='';try{h=new URL(url,location.href).host===location.host?'lokal':new URL(url).host}catch(x){}errs.push(h+': '+String(e.message||e));SF.err=errs.join('; ');if(SF.w){try{SF.w.terminate()}catch(x){}SF.w=null}}}
+ SF.state='bawaan';engUpdate();return false};
+SF.search=function(fen,o){
+ const run=()=>new Promise((res,rej)=>{const w=SF.w,lines={};let to,hard;
+  const done=()=>{clearTimeout(to);clearTimeout(hard);w.onmessage=null;res(Object.keys(lines).map(k=>lines[k]).sort((a,b)=>a.mpv-b.mpv))};
+  w.onmessage=e=>{const t=String(e.data);
+   if(t.startsWith('info')&&t.includes(' pv ')&&t.includes(' score ')){
+    if(t.includes('lowerbound')||t.includes('upperbound'))return;
+    const mp=+(/multipv (\d+)/.exec(t)||[0,1])[1],sc=/score (cp|mate) (-?\d+)/.exec(t);if(!sc)return;
+    const n=+sc[2],pv=t.split(' pv ')[1].trim().split(/\s+/);
+    lines[mp]={mpv:mp,depth:+(/depth (\d+)/.exec(t)||[0,0])[1],cp:sc[1]==='cp'?n:(n>0?100000-n*10:-100000-n*10),uci:pv[0],pv}}
+   else if(t.startsWith('bestmove')){if(!Object.keys(lines).length){const u=t.split(' ')[1];if(u&&u!=='(none)')lines[1]={mpv:1,depth:0,cp:0,uci:u,pv:[u]}}done()}};
+  w.postMessage('setoption name MultiPV value '+(o.multipv||1));
+  w.postMessage('position fen '+fen);
+  w.postMessage('go depth '+(o.depth||10)+(o.movetime?' movetime '+o.movetime:'')+(o.searchmoves?' searchmoves '+o.searchmoves.join(' '):''));
+  to=setTimeout(()=>w.postMessage('stop'),(o.movetime||3000)+3000);
+  hard=setTimeout(()=>{w.onmessage=null;rej(new Error('Stockfish tidak menjawab'))},(o.movetime||3000)+12000)});
+ const p=SF.busy.then(run,run);SF.busy=p.catch(()=>{});return p};
+async function judgeX(Q,m){
+ if(SF.ok){try{const fen=toFEN(Q),u=uciOf(m),top=await SF.search(fen,{depth:12,movetime:1200,multipv:3}),best=top[0];
+   let mine=top.find(l=>l.uci===u);if(!mine)mine=(await SF.search(fen,{depth:12,movetime:1200,searchmoves:[u]}))[0];
+   const bm=legal(Q).find(x=>uciOf(x)===best.uci);if(!bm||!mine)throw new Error('hasil tidak terbaca');
+   return judge(Q,m,[{m:bm,v:best.cp},{m,v:mine.cp}])}catch(e){failSF(e)}}
+ return judge(Q,m,analyse(Q,3,1500))}
+async function botLines(P,elo){const d=elo<=500?1:elo<=900?2:elo<=1100?3:elo<=1300?4:5;
+ if(SF.ok){try{const ms=legal(P),l=await SF.search(toFEN(P),{depth:d,movetime:900,multipv:Math.min(6,ms.length)});
+   const out=l.map(x=>({m:ms.find(m=>uciOf(m)===x.uci),v:x.cp})).filter(x=>x.m);if(out.length)return out}catch(e){failSF(e)}}
+ return analyse(P,elo<700?1:elo<1100?2:3,1200)}
+async function bestLines(P){
+ if(SF.ok){try{const l=await SF.search(toFEN(P),{depth:14,movetime:1500,multipv:1}),m=legal(P).find(x=>uciOf(x)===l[0].uci);if(m)return[{m,v:l[0].cp}]}catch(e){failSF(e)}}
+ return analyse(P,3,1500)}
+
+
+
+
+
+const $=id=>document.getElementById(id),NAME={p:'Pion',n:'Kuda',b:'Gajah',r:'Benteng',q:'Menteri',k:'Raja'};
+const BASE='<rect x="11" y="35.5" width="23" height="4" rx="2"/>';
+const SHAPE={
+p:'<circle cx="22.5" cy="12.5" r="5.2"/><path d="M17.8 19h9.4l-1.6 4.2c3.6 2.4 5.6 6.2 5.6 12.3H13.8c0-6.1 2-9.9 5.6-12.3z"/>'+BASE,
+r:'<path d="M12.5 8.5h5v3.5h3V8.5h4v3.5h3V8.5h5V19l-4 3v9.5l4 3.5v3.5h-20V35l4-3.5V22l-4-3z"/>',
+n:'<path d="M13 35.5c0-6 2.2-9.5 6-12.5-3 .2-5.4 1.8-7.5 4.6L8.4 24c2-3.2 3.5-5.6 6-9.6.8-1.4 1.4-3 1.6-5l3.6 2.6 1.6-4.6 3.4 3.6c6.4 2.2 10.4 7.6 10.4 16.2v8.3z"/>'+BASE+'<circle cx="17.6" cy="15.6" r="1.4" fill="var(--d)" stroke="none"/>',
+b:'<circle cx="22.5" cy="6.8" r="2.4"/><path d="M22.5 10.5c-5.8 4.2-8.2 8.8-6 13.8.6 1.4 1.5 2.5 2.6 3.4-2.8 1-5.1 2.4-6.1 4.3v3.5h19v-3.5c-1-1.9-3.3-3.3-6.1-4.3 1.1-.9 2-2 2.6-3.4 2.2-5-.2-9.6-6-13.8z"/>'+BASE+'<path d="M24.4 14.8l-3.8 4.2" stroke="var(--d)" stroke-width="1.6" fill="none"/>',
+q:'<path d="M11 37L8.5 17l4 10 3-14 3.5 11 3.5-13 3.5 13 3.5-11 3 14 4-10L34 37z"/><circle cx="8.5" cy="15" r="2.2"/><circle cx="15.5" cy="11" r="2.2"/><circle cx="22.5" cy="9" r="2.2"/><circle cx="29.5" cy="11" r="2.2"/><circle cx="36.5" cy="15" r="2.2"/>'+BASE,
+k:'<path d="M21 3.8h3v3h3v3h-3v3h-3v-3h-3v-3h3z"/><path d="M22.5 14c7.8 0 12.5 5 11.5 11.5L32 29.5l2.5 6h-24l2.5-6-2-4C10 19 14.7 14 22.5 14z"/>'+BASE};
+const svg=(p,lite)=>{const w=isW(p),S=SHAPE[p.toLowerCase()];
+ return `<svg viewBox="0 0 45 45" aria-hidden="true" fill="${w?'#fbfbf8':'#2a2a2a'}" stroke="${w?'#2e2e2e':lite?'#e8e8e8':'#0d0d0d'}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" style="--d:${w?'#2e2e2e':'#ececec'}"><g>${S}</g><g stroke="none">${S}</g></svg>`};
+const sqn=s=>'abcdefgh'[s%8]+(8-(s>>3));
+let P,human=true,hist,sel=-1,last=null,arrow=null,busy=false,gen=0,sound=true,ac,view=null,promo=null,tab='home',credited=true;
+const SAVE='chessly-game';
+function save(){try{localStorage.setItem(SAVE,JSON.stringify({human,elo:+$('elo').value,moves:hist.map(h=>({f:h.m.f,t:h.m.t,pr:h.m.pr,r:h.r}))}))}catch(e){}}
+function beep(f,d=.08){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const key=p=>p.b.join(',')+p.w+p.c+p.ep;
+function over(){if(!legal(P).length)return inCheck(P)?(P.w===human?'Skakmat. Bot menang.':'Skakmat. Anda menang!'):'Seri: pat.';
+ if(P.half>=100)return'Seri: 50 langkah.';
+ if(hist.filter(h=>key(h.P)===key(P)).length>=2)return'Seri: posisi berulang tiga kali.';
+ const r=P.b.filter(p=>p&&p.toLowerCase()!=='k');if(!r.length||(r.length===1&&'nb'.includes(r[0].toLowerCase())))return'Seri: bidak tidak cukup.';return''}
+function say(t,s,c='--acc'){$('tag').textContent=t;$('tag').style.color=`var(${c})`;$('say').textContent=s}
+function shown(){if(!view)return{Q:P,lm:last,ar:arrow};const h=hist[view.i];
+ if(view.retry)return{Q:view.done?make(h.P,view.done):h.P,lm:view.done||h.last,ar:null};
+ return{Q:make(h.P,h.m),lm:h.m,ar:h.r&&h.r.loss>=90?h.r.best:null}}
+function renderBoard(el,Q,o){el.innerHTML='';const W=o.white,tos=o.tos||[];
+ for(let i=0;i<64;i++){const s=W?i:63-i,p=Q.b[s],b=document.createElement('button');
+  b.className='sq'+((s%8+(s>>3))%2?' d':'')+(s===o.sel?' sel':'')+(tos.includes(s)?' to':'')+(p?' occ':'')+(o.lm&&(s===o.lm.f||s===o.lm.t)?' last':'')+(p&&p.toLowerCase()==='k'&&isW(p)===Q.w&&inCheck(Q)?' chk':'');
+  b.setAttribute('aria-label',sqn(s)+(p?' '+NAME[p.toLowerCase()]+(isW(p)?' putih':' hitam'):''));if(p)b.innerHTML=svg(p);if(i%8===0)b.insertAdjacentHTML('beforeend',`<i class="rk" aria-hidden="true">${8-(s>>3)}</i>`);if(i>=56)b.insertAdjacentHTML('beforeend',`<i class="fl" aria-hidden="true">${'abcdefgh'[s%8]}</i>`);if(o.tap)b.onclick=()=>o.tap(s);el.appendChild(b)}
+ if(o.ar){const xy=s=>{const i=W?s:63-s;return[i%8+.5,(i>>3)+.5]},[a,b]=xy(o.ar.f),[c,d]=xy(o.ar.t),mk='h-'+el.id;
+  el.insertAdjacentHTML('beforeend',`<svg class="arrow" viewBox="0 0 8 8"><defs><marker id="${mk}" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="2.5" markerHeight="2.5" orient="auto"><path d="M0 0L4 2L0 4z" fill="#10b981"/></marker></defs><line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#10b981" stroke-width=".18" marker-end="url(#${mk})"/></svg>`)}}
+function draw(){const end=over();checkEnd(end);const{Q,lm,ar}=shown(),tos=sel<0?[]:legal(Q).filter(m=>m.f===sel).map(m=>m.t);
+ renderBoard($('board'),Q,{white:human,lm,ar,sel,tos,tap});
+ $('status').textContent=end||(busy?'Bot berpikir…':'Giliran Anda'+(inCheck(P)?' (skak!)':''));
+ $('hint').disabled=busy||!!end||P.w!==human;$('undo').disabled=busy||!hist.some(h=>h.P.w===human);
+ $('review').disabled=busy||!hist.some(h=>h.r);$('review').classList.toggle('main',!!end);
+ $('playBar').hidden=!!view;$('revBar').hidden=$('sum').hidden=!view;
+ $('promo').hidden=!promo;$('promo').innerHTML='';
+ if(promo)for(const m of promo){const b=document.createElement('button');b.className='act';b.setAttribute('aria-label','Promosi jadi '+NAME[m.pr]);b.innerHTML=svg(human?m.pr.toUpperCase():m.pr)+' '+NAME[m.pr];b.onclick=()=>move(m);$('promo').appendChild(b)}
+ if(view){const h=hist[view.i];$('status').textContent=`Ulasan ${view.i+1}/${hist.length}`;
+  $('prev').disabled=busy||view.i===0;$('next').disabled=busy||view.i===hist.length-1;$('retry').disabled=busy||!(h.r&&h.r.loss>=90)}
+ if(tab==='learn')lStatus();else if(tab==='home')$('status').textContent='';else if(tab==='puz')pStatus()}
+function summary(){const r=hist.filter(h=>h.r).map(h=>h.r),n=f=>r.filter(f).length;
+ const acc=Math.round(r.reduce((a,x)=>a+100*Math.exp(-x.loss/250),0)/r.length);
+ $('sum').innerHTML=`<span>Akurasi <b>${acc}%</b></span><span>Mantap <b>${n(x=>x.loss<30)}</b></span><span>Oke <b>${n(x=>x.loss>=30&&x.loss<90)}</b></span><span>Kurang pas <b>${n(x=>x.loss>=90&&x.loss<220)}</b></span><span>Blunder <b>${n(x=>x.loss>=220)}</b></span>`}
+function go(i){view={i};sel=-1;const h=hist[i],no=`${(i>>1)+1}${h.P.w?'.':'...'} ${NAME[h.P.b[h.m.f].toLowerCase()]} ${sqn(h.m.f)}–${sqn(h.m.t)}`;
+ if(h.r)say(`${no}: ${h.r.tag}`,h.r.text,h.r.c);else say(no,h.P.w===human?'Langkah ini belum sempat dinilai.':'Langkah bot. '+why(h.P,h.m),'--mut');draw()}
+function why(Q,m){const n=make(Q,m),k=Q.b[m.f].toLowerCase();
+ if(!legal(n).length&&inCheck(n))return'Langsung skakmat!';
+ if(m.castle)return'Rokade membuat Raja aman dan Benteng ikut aktif.';
+ if(m.pr)return'Pion naik pangkat jadi Menteri.';
+ if(Q.b[m.t])return`Memakan ${NAME[Q.b[m.t].toLowerCase()]} lawan.`;
+ if(inCheck(n))return'Memberi skak, lawan wajib menanggapi.';
+ if(attacked(Q.b,m.f,!Q.w)&&!attacked(n.b,m.t,!Q.w))return`Menyelamatkan ${NAME[k]} yang sedang diserang.`;
+ if((k==='n'||k==='b')&&(m.f>>3)===(Q.w?7:0))return'Mengembangkan perwira supaya ikut bermain.';
+ if([27,28,35,36].includes(m.t))return'Menguasai pusat papan.';
+ return'Memperbaiki posisi bidak Anda.'}
+function judge(Q,m,res){const best=res[0],mine=res.find(r=>r.m.f===m.f&&r.m.t===m.t&&r.m.pr===m.pr),loss=best.v-mine.v;
+ const alt=`Lebih bagus ${NAME[Q.b[best.m.f].toLowerCase()]} ${sqn(best.m.f)} ke ${sqn(best.m.t)}.`;
+ const[tag,text,c]=loss<30?['Mantap!',why(Q,m),'--acc']:loss<90?['Oke, lumayan',alt,'--fg']:loss<220?['Kurang pas',alt,'--warn']:['Waduh, blunder',alt,'--bad'];
+ return{tag,text,c,loss:Math.min(loss,1000),best:{f:best.m.f,t:best.m.t}}}
+function play(m){hist.push({P,last,m});const cap=P.b[m.t]||m.ep;P=make(P,m);last=m;arrow=null;sel=-1;beep(cap?220:440);if(inCheck(P))beep(700,.2)}
+function tap(s){if(busy||over()&&!view)return;
+ if(view&&(!view.retry||view.done))return;if(!view&&P.w!==human)return;
+ const Q=shown().Q,ms=sel<0?[]:legal(Q).filter(m=>m.f===sel&&m.t===s);
+ if(!ms.length){promo=null;sel=Q.b[s]&&isW(Q.b[s])===human&&s!==sel?s:-1;draw();return}
+ if(ms.length>1){promo=ms;draw();return}
+ move(ms[0])}
+function move(m){promo=null;sel=-1;const g=gen;
+ if(view){view.done=m;busy=true;beep(440);say('Pelatih','Saya cek dulu…');draw();
+  setTimeout(async()=>{if(g!==gen)return;const h=hist[view.i],r=await judgeX(h.P,m);if(g!==gen)return;busy=false;
+   if(r.loss<90){say('Nah, itu dia!',why(h.P,m));beep(880,.2)}else{say('Belum pas','Coba cari lagi. Tekan Coba Lagi.','--warn')}draw()},40);return}
+ const Q=P;play(m);const h=hist[hist.length-1];busy=true;save();say('Pelatih','Sebentar, saya cek dulu…');draw();
+ setTimeout(async()=>{if(g!==gen)return;h.r=await judgeX(Q,m);if(g!==gen)return;save();say(h.r.tag,h.r.text,h.r.c);bot()},40)}
+function pick(res,elo){const t=(elo-400)/1000;
+ if(Math.random()<.35*(1-t)**2)return res[Math.random()*res.length|0].m;
+ const noise=250*(1-t)+10;return res.map(r=>({m:r.m,v:r.v+(Math.random()-.5)*2*noise})).sort((a,b)=>b.v-a.v)[0].m}
+function bot(){busy=!over();draw();if(!busy)return;const g=gen,elo=+$('elo').value;
+ setTimeout(async()=>{if(g!==gen)return;const res=await botLines(P,elo);if(g!==gen)return;const m=pick(res,elo);play(m);busy=false;save();draw()},350)}
+function reset(w){gen++;view=promo=null;credited=false;human=w;P=fromFEN(START);hist=[];sel=-1;last=arrow=null;busy=false;say('Pelatih','Halo! Ketuk bidak, lalu ketuk petak tujuan. Mulai dengan menguasai tengah papan, ya.');save();draw();if(!w)bot()}
+$('hint').onclick=()=>{busy=true;sel=-1;draw();const g=gen;setTimeout(async()=>{if(g!==gen)return;const m=(await bestLines(P))[0].m;if(g!==gen)return;arrow=m;busy=false;say('Petunjuk',`${NAME[P.b[m.f].toLowerCase()]} ${sqn(m.f)} ke ${sqn(m.t)}. ${why(P,m)}`);draw()},40)};
+$('undo').onclick=()=>{gen++;promo=null;let h;do{h=hist.pop()}while(h.P.w!==human);P=h.P;last=h.last;sel=-1;arrow=null;say('Pelatih','Oke, coba pikirkan langkah lain.');save();draw()};
+$('review').onclick=()=>{promo=arrow=null;summary();let i=hist.findIndex(h=>h.r&&h.r.loss>=90);go(i<0?0:i)};
+$('prev').onclick=()=>go(view.i-1);$('next').onclick=()=>go(view.i+1);
+$('retry').onclick=()=>{view={i:view.i,retry:true};sel=-1;promo=null;say('Coba Lagi','Cari langkah yang lebih baik dari posisi ini.');draw()};
+$('close').onclick=()=>{gen++;view=promo=null;busy=false;sel=-1;say('Pelatih','Kembali ke permainan.');if(!over()&&P.w!==human)bot();else draw()};
+$('newW').onclick=()=>reset(true);$('newB').onclick=()=>reset(false);
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent='Suara: '+(sound?'nyala':'mati')};
+$('elo').oninput=()=>{$('eloV').textContent=$('elo').value;save()};
+
+/* ---- belajar ---- */
+const LKEY='chessly-learn',sq=n=>'abcdefgh'.indexOf(n[0])+(8-n[1])*8;let L=null;
+function lscores(){try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return{}}}
+function lsave(id,n){try{const d=lscores();d[id]=Math.max(d[id]||0,n);localStorage.setItem(LKEY,JSON.stringify(d))}catch(e){}}
+function build(l){if(l.pos)return;let Q=fromFEN(START);l.pos=[Q];l.mv=[];
+ for(const s of l.steps){const m=legal(Q).find(m=>m.f===sq(s.m.slice(0,2))&&m.t===sq(s.m.slice(2)));l.mv.push(m);Q=make(Q,m);l.pos.push(Q)}}
+const mine=(l,i)=>(i%2===0)===(l.side==='w');
+function stepName(l,i){const m=l.mv[i];return`${(i>>1)+1}${i%2?'...':'.'} ${NAME[l.pos[i].b[m.f].toLowerCase()]} ${sqn(m.f)}–${sqn(m.t)}`}
+function lsay(t,s,c='--acc'){$('lTag').textContent=t;$('lTag').style.color=`var(${c})`;$('lSay').textContent=s}
+function lStatus(){const n=L&&L.l.steps.length;$('status').textContent=!L?'Belajar':L.mode==='quiz'?(L.qi>=L.l.quiz.length?'Kuis selesai':`Kuis ${L.qi+1}/${L.l.quiz.length}`):L.mode==='watch'?`Langkah ${L.n}/${n}`:L.mode==='practice'?`Latihan ${L.n}/${n}`:'Latihan selesai'}
+function renderList(){const sc=lscores();$('lList').innerHTML='';
+ for(const l of LESSONS){const b=document.createElement('button');b.className='card';
+  b.innerHTML=`<b>${l.name}</b><span class="chip">${l.side==='w'?'Putih':'Hitam'}</span><small>${l.blurb}</small><small>${sc[l.id]!=null?'Kuis terbaik: '+sc[l.id]+'/'+l.quiz.length:'Belum dikuis'}</small>`;
+  b.onclick=()=>openLesson(l);$('lList').appendChild(b)}}
+function setTab(t){tab=t;for(const k of['home','play','puz','learn']){$(k).hidden=k!==t;$('t'+k[0].toUpperCase()+k.slice(1)).classList.toggle('on',k===t)}
+ if(t==='home'){$('status').textContent='';renderHome()}else if(t==='play')draw();else if(t==='puz'){if(!Z)loadPuz(dailyId(),true);else pStatus()}else lStatus()}
+function backToList(){L=null;$('lLesson').hidden=true;$('lList').hidden=false;renderList();lStatus()}
+function openLesson(l){build(l);L={l,n:0,mode:'watch',arrow:null,sel:-1};$('lList').hidden=true;$('lLesson').hidden=false;lStep(0)}
+function lRender(){const{l}=L,q=L.mode==='quiz',m=L.mode,Q=q&&L.qi<l.quiz.length?l.pos[l.quiz[L.qi].pos]:l.pos[L.n];
+ const tos=L.sel<0||m!=='practice'?[]:legal(Q).filter(x=>x.f===L.sel).map(x=>x.t);
+ renderBoard($('lBoard'),Q,{white:l.side==='w',lm:!q&&L.n>0?l.mv[L.n-1]:null,ar:q?null:L.arrow,sel:L.sel,tos,tap:lTap});
+ $('rowA').hidden=$('rowB').hidden=q;$('rowQ').hidden=$('lOpts').hidden=!q;
+ $('bPrev').hidden=$('bNext').hidden=m!=='watch';$('bPrev').disabled=L.n===0;$('bNext').disabled=L.n>=l.steps.length;
+ $('bPractice').hidden=m==='practice';$('bPractice').textContent=m==='done'?'Latihan lagi':'Latihan';
+ $('bHint').hidden=m!=='practice';$('bWatch').hidden=m==='watch';lStatus()}
+function lStep(d){const{l}=L;L.mode='watch';L.n=Math.max(0,Math.min(l.steps.length,L.n+d));L.arrow=L.n?l.mv[L.n-1]:null;L.sel=-1;
+ if(!L.n)lsay(l.name,l.blurb+' Tekan ▶ untuk melihat langkahnya satu per satu.');
+ else{const i=L.n-1;lsay(stepName(l,i),l.steps[i].t+(L.n===l.steps.length?' Pembukaan selesai! Coba Latihan, Kuis, atau lawan bot.':''),mine(l,i)?'--acc':'--mut');if(d)beep(440,.05)}
+ lRender()}
+function lOpp(){const{l}=L;while(L.n<l.steps.length&&!mine(l,L.n)){L.note='Lawan: '+l.steps[L.n].t;L.n++}if(L.n>=l.steps.length)L.mode='done'}
+function lPractice(){L.mode='practice';L.n=0;L.arrow=null;L.sel=-1;L.note='';lOpp();
+ lsay('Latihan','Giliran Anda: mainkan langkah pembukaan yang benar.'+(L.note?' '+L.note:''));lRender()}
+function lTap(s){if(L.mode!=='practice')return;const{l}=L,Q=l.pos[L.n],W=l.side==='w';
+ const ms=L.sel<0?[]:legal(Q).filter(m=>m.f===L.sel&&m.t===s);
+ if(!ms.length){L.sel=Q.b[s]&&isW(Q.b[s])===W&&s!==L.sel?s:-1;lRender();return}
+ const m=ms[0],want=l.mv[L.n];L.sel=-1;
+ if(m.f===want.f&&m.t===want.t){const own=l.steps[L.n].t;L.n++;L.arrow=null;L.note='';lOpp();beep(440,.06);if(L.mode==='done')practiceDone(l.id);
+  lsay(L.mode==='done'?'Selesai! Mantap.':'Benar!',own+(L.note?' '+L.note:'')+(L.mode==='done'?' Sekarang coba Kuis atau lawan bot.':' Lanjut ke langkah berikutnya.'))}
+ else{beep(200,.15);lsay('Belum tepat','Itu bukan langkah pembukaan ini. Tekan Petunjuk kalau bingung.','--warn')}
+ lRender()}
+function lQuiz(){L.mode='quiz';L.qi=0;L.score=0;L.arrow=null;L.sel=-1;lQ()}
+function lQ(){const{l}=L,o=$('lOpts');o.innerHTML='';o.classList.remove('done');
+ if(L.qi>=l.quiz.length){quizDone(l.id,L.score,l.quiz.length);lsay('Kuis selesai',`Skor ${L.score}/${l.quiz.length}. ${L.score===l.quiz.length?'Sempurna!':'Ulangi kuisnya atau tonton pelajarannya lagi.'}`);$('qNext').textContent='Ulangi';$('qNext').disabled=false;lRender();return}
+ const q=l.quiz[L.qi];lsay(`Pertanyaan ${L.qi+1}/${l.quiz.length}`,q.q,'--fg');$('qNext').textContent='Lanjut';$('qNext').disabled=true;
+ q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='act';b.textContent=t;
+  b.onclick=()=>{if(o.classList.contains('done'))return;o.classList.add('done');const ok=i===q.a;if(ok)L.score++;
+   [...o.children].forEach((c,j)=>{if(j===q.a)c.classList.add('ok');else if(j===i)c.classList.add('no')});
+   beep(ok?880:200,.15);lsay(ok?'Benar!':'Belum tepat',q.e,ok?'--acc':'--bad');$('qNext').disabled=false};o.appendChild(b)});
+ lRender()}
+function fromLesson(l){build(l);gen++;human=l.side==='w';P=fromFEN(START);hist=[];last=null;
+ for(const m of l.mv){hist.push({P,last,m});P=make(P,m);last=m}
+ sel=-1;arrow=null;view=promo=null;busy=false;credited=false;
+ say('Pelatih',`Pembukaan ${l.name} selesai. Sekarang lanjutkan sendiri melawan bot dan ingat ide-ide tadi!`);
+ save();setTab('play');if(P.w!==human)bot()}
+$('tHome').onclick=()=>setTab('home');$('tPlay').onclick=()=>setTab('play');$('tPuz').onclick=()=>setTab('puz');$('tLearn').onclick=()=>setTab('learn');
+$('bPrev').onclick=()=>lStep(-1);$('bNext').onclick=()=>lStep(1);$('bPractice').onclick=lPractice;$('bWatch').onclick=()=>{L.n=0;lStep(0)};
+$('bHint').onclick=()=>{const m=L.l.mv[L.n];L.arrow=m;lsay('Petunjuk',`Mainkan ${NAME[L.l.pos[L.n].b[m.f].toLowerCase()]} ${sqn(m.f)} ke ${sqn(m.t)}.`);lRender()};
+$('bPlay').onclick=()=>fromLesson(L.l);$('bQuiz').onclick=lQuiz;$('bBack').onclick=$('qBack').onclick=backToList;
+$('qNext').onclick=()=>{if(L.qi>=L.l.quiz.length){lQuiz();return}L.qi++;lQ()};
+renderList();
+
+/* ---- progres: XP, level, streak, lencana ---- */
+const PKEY='chessly-profile',GOAL=30,TITLES=['Pemula','Murid','Pemain','Taktikus','Ahli','Master'];
+const defP=()=>({skill:'',puz:0,m2:0,pdone:{},pday:'',xp:0,streak:0,best:0,last:'',tdate:'',txp:0,games:0,wins:0,ace:0,prac:{},badges:{}});
+function prof(){try{return Object.assign(defP(),JSON.parse(localStorage.getItem(PKEY)))}catch(e){return defP()}}
+function psave(p){try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}}
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const T=n=>50*n*(n-1),lvl=xp=>{let n=1;while(T(n+1)<=xp)n++;return n};
+const BADGES=[
+ {id:'first',n:'Langkah Pertama',d:'Selesaikan 1 game lawan bot',pc:'P',t:p=>p.games>=1},
+ {id:'learn',n:'Murid Rajin',d:'Selesaikan latihan 1 pembukaan',pc:'B',t:p=>Object.keys(p.prac).length>=1},
+ {id:'ace',n:'Kuis Sempurna',d:'Nilai penuh di satu kuis',pc:'R',t:p=>p.ace>=1},
+ {id:'fire',n:'Api 3 Hari',d:'Belajar 3 hari berturut-turut',pc:'N',t:p=>p.best>=3},
+ {id:'win',n:'Pemenang',d:'Menang melawan bot',pc:'K',t:p=>p.wins>=1},
+ {id:'all',n:'Kolektor Pembukaan',d:'Latih keempat pembukaan',pc:'Q',t:p=>Object.keys(p.prac).length>=4},
+ {id:'puz',n:'Pemecah Teka-teki',d:'Selesaikan 5 teka-teki',pc:'r',t:p=>p.puz>=5},
+ {id:'m2',n:'Pemikir Dua Langkah',d:'Selesaikan 3 skakmat dalam 2 langkah',pc:'q',t:p=>p.m2>=3},
+ {id:'lv3',n:'Naik Daun',d:'Capai Level 3',pc:'k',t:p=>lvl(p.xp)>=3}];
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)}
+function gain(n,mut){const p=prof(),t=day(),was=lvl(p.xp);
+ if(p.last!==t){const y=new Date();y.setDate(y.getDate()-1);p.streak=p.last===day(y)?p.streak+1:1;p.last=t;p.best=Math.max(p.best,p.streak)}
+ if(p.tdate!==t){p.tdate=t;p.txp=0}
+ if(mut)mut(p);p.xp+=n;p.txp+=n;const now=lvl(p.xp),got=BADGES.filter(b=>!p.badges[b.id]&&b.t(p));got.forEach(b=>p.badges[b.id]=t);psave(p);
+ const msg=[n?`+${n} XP`:'',now>was?`Naik ke Level ${now}!`:'',...got.map(b=>`Lencana: ${b.n}`)].filter(Boolean).join(' · ');
+ if(msg){toast(msg);beep(now>was||got.length?880:660,.15)}
+ if(tab==='home')renderHome()}
+function checkEnd(e){if(credited||view||!e||hist.length<4)return;credited=true;const r=e.includes('Anda menang')?'win':e.includes('Bot menang')?'loss':'draw';
+ gain(r==='win'?40:r==='draw'?15:10,p=>{p.games++;if(r==='win')p.wins++})}
+function practiceDone(id){gain(prof().prac[id]?5:20,p=>{p.prac[id]=1})}
+function quizDone(id,score,len){const prev=lscores()[id]||0;lsave(id,score);gain(5*Math.max(0,score-prev),p=>{if(score===len&&prev<len)p.ace++})}
+const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>';
+const SKN={baru:'Baru belajar',paham:'Paham aturan',mahir:'Sering main'},ELO={baru:400,paham:800,mahir:1200};let editSkill=false;
+function renderHome(){const p=prof(),t=day(),y=new Date();y.setDate(y.getDate()-1);
+ const streak=p.last===t||p.last===day(y)?p.streak:0,lv=lvl(p.xp),a=T(lv),b=T(lv+1),pct=Math.round(100*(p.xp-a)/(b-a)),
+  txp=p.tdate===t?p.txp:0,hr=new Date().getHours(),hi=hr<11?'Selamat pagi':hr<15?'Selamat siang':hr<18?'Selamat sore':'Selamat malam',
+  next=LESSONS.find(l=>!p.prac[l.id]),ob=!p.skill||editSkill,inGame=hist.length>0&&!over(),pr=Object.keys(p.prac).length,nb=Object.keys(p.badges).length;
+ $('home').innerHTML=(ob?`<div class="hero"><div><h2>Mulai dari mana?</h2><small class="hi">Pilih tingkat Anda. Bot dan teka-teki akan menyesuaikan.</small></div>
+<button class="card" data-sk="baru"><b>Baru belajar</b><small>Belum hafal gerak bidak. Bot sekitar 400 Elo, teka-teki termudah dulu.</small></button>
+<button class="card" data-sk="paham"><b>Sudah paham aturan</b><small>Bot sekitar 800 Elo, teka-teki dua langkah.</small></button>
+<button class="card" data-sk="mahir"><b>Sering main</b><small>Bot sekitar 1200 Elo, teka-teki dua langkah.</small></button></div>`:'')+`<div class="hero"><div><small class="hi">${hi}</small><h2>Siap belajar catur hari ini?</h2></div>
+<div class="lvrow"><div class="lvl">${lv}</div><div class="grow"><b>${TITLES[Math.min(lv-1,TITLES.length-1)]}</b><div class="bar"><i style="width:${pct}%"></i></div><small>${p.xp-a} / ${b-a} XP menuju Level ${lv+1}</small></div></div>
+<div class="two"><div class="mini${streak?' on':''}">${FLAME}<div><b>${streak}</b><br><small>hari beruntun</small></div></div>
+<div class="mini"><div class="grow"><b>${Math.min(txp,GOAL)}/${GOAL} XP</b><div class="bar"><i style="width:${Math.min(100,Math.round(100*txp/GOAL))}%"></i></div><small>${txp>=GOAL?'Target tercapai':'Target hari ini'}</small></div></div></div></div>
+<button class="card go" id="hLearn"><span class="ic">${svg('B')}</span><span class="grow"><small>${next?(pr?'Lanjutkan belajar':'Mulai belajar'):'Semua pembukaan sudah dilatih'}</small><b>${next?next.name:'Ulangi kuis atau latih lagi'}</b></span><span class="chev">›</span></button>
+<button class="card go" id="hPuz"><span class="ic">${svg('R')}</span><span class="grow"><small>${p.pday===t?'Selesai hari ini':'Hari ini, +20 XP'}</small><b>Teka-teki harian</b></span><span class="chev">›</span></button>
+<button class="card go" id="hPlay"><span class="ic">${svg('N')}</span><span class="grow"><small>${inGame?'Game berjalan, '+Math.ceil(hist.length/2)+' langkah':'Lawan komputer'}</small><b>${inGame?'Lanjutkan game':'Main lawan bot'}</b></span><span class="chev">›</span></button>
+<div class="tiles"><div><b>${p.games}</b><small>Game</small></div><div><b>${p.wins}</b><small>Menang</small></div><div><b>${pr}/${LESSONS.length}</b><small>Pembukaan</small></div></div>
+<button class="link" id="hSkill">Tingkat: ${SKN[p.skill]||'belum dipilih'} · ubah</button>
+<h3>Lencana ${nb}/${BADGES.length}</h3>
+<div class="badges">${BADGES.map(g=>`<div class="bdg${p.badges[g.id]?'':' off'}"><span class="ic">${svg(g.pc,true)}</span><b>${g.n}</b><small>${g.d}</small></div>`).join('')}</div>`;
+ $('hLearn').onclick=()=>{setTab('learn');if(next)openLesson(next);else backToList()};$('hPlay').onclick=()=>setTab('play');$('hPuz').onclick=()=>{setTab('puz');loadPuz(dailyId(),true)};$('hSkill').onclick=()=>{editSkill=true;renderHome();scrollTo(0,0)};
+ document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const q=prof();q.skill=b.dataset.sk;psave(q);editSkill=false;const e=ELO[q.skill];$('elo').value=e;$('eloV').textContent=e;save();Z=null;renderHome();toast('Tingkat: '+SKN[q.skill])})}
+
+/* ---- teka-teki ---- */
+const mated=Q=>!legal(Q).length&&inCheck(Q),uci=m=>sqn(m.f)+sqn(m.t)+(m.pr||'');let Z=null;
+const dnum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+function ordered(){const ids=PUZZLES.map((_,i)=>i),a=ids.filter(i=>PUZZLES[i].n===1),b=ids.filter(i=>PUZZLES[i].n===2),k=prof().skill;return !k||k==='baru'?a.concat(b):b.concat(a)}
+function dailyId(){const k=prof().skill,pool=!k||k==='baru'?PUZZLES.map((_,i)=>i).filter(i=>PUZZLES[i].n===1):PUZZLES.map((_,i)=>i);return pool[dnum()%pool.length]}
+function nextId(){const d=prof().pdone,o=ordered(),f=o.find(i=>!d[i]);return f!==undefined?f:o[Math.floor(Math.random()*o.length)]}
+function pStatus(){$('status').textContent=!Z?'':Z.daily?'Harian':'Latihan'}
+function psay(t,s,c='--acc'){$('pTag').textContent=t;$('pTag').style.color=`var(${c})`;$('pSay').textContent=s}
+function loadPuz(id,daily){const z=PUZZLES[id],Q=fromFEN(z.f);Z={id,daily,z,Q0:Q,Q,step:0,sel:-1,hsq:-1,arrow:null,hint:0,lm:null,done:false};
+ const dn=daily&&prof().pday===day();
+ psay(daily?'Teka-teki harian':'Teka-teki',`${Q.w?'Putih':'Hitam'} jalan. Skakmat dalam ${z.n} langkah.`+(dn?' Hari ini sudah selesai, ini hanya latihan ulang.':''),'--fg');pRender()}
+function pRender(){const tos=Z.sel<0?[]:legal(Z.Q).filter(m=>m.f===Z.sel).map(m=>m.t);
+ renderBoard($('pBoard'),Z.Q,{white:Z.Q0.w,lm:Z.lm,ar:Z.arrow,sel:Z.sel>=0?Z.sel:Z.hsq,tos,tap:pTap});pStatus()}
+function pTap(s){if(!Z||Z.done)return;const Q=Z.Q,W=Z.Q0.w,z=Z.z;
+ const ms=Z.sel<0?[]:legal(Q).filter(m=>m.f===Z.sel&&m.t===s);
+ if(!ms.length){Z.sel=Q.b[s]&&isW(Q.b[s])===W&&s!==Z.sel?s:-1;pRender();return}
+ const m=ms.find(x=>mated(make(Q,x)))||ms.find(x=>z.s.includes(uci(x)))||ms.find(x=>x.pr==='q')||ms[0],R=make(Q,m);
+ Z.sel=-1;Z.hsq=-1;Z.arrow=null;
+ if(mated(R)){pSolve(m);return}
+ if(Z.step===0&&z.n===2&&z.s.includes(uci(m))){const r=legal(R)[0];Z.step=1;Z.hint=0;Z.lm=r;Z.Q=make(R,r);beep(440,.06);
+  psay('Bagus!',`Lawan membalas ${NAME[R.b[r.f].toLowerCase()]} ${sqn(r.f)} ke ${sqn(r.t)}. Sekarang cari skakmatnya.`);pRender();return}
+ beep(200,.15);
+ if(Z.step===1)psay('Belum skakmat','Cari langkah yang langsung membuat Raja lawan skakmat.','--warn');
+ else{Z.Q=Z.Q0;Z.lm=null;Z.step=0;Z.hint=0;psay('Bukan itu','Posisi dikembalikan. Coba lagi, atau tekan Petunjuk.','--warn')}
+ pRender()}
+function pSolve(m){const Q=Z.Q,p=prof(),t=day(),first=!p.pdone[Z.id],xp=Z.hint>=2?0:Z.daily&&p.pday!==t?20:first?10:0;
+ Z.done=true;Z.lm=m;Z.Q=make(Q,m);beep(880,.2);const n=Z.z.n,id=Z.id,dl=Z.daily;
+ gain(xp,q=>{if(first){q.puz++;if(n===2)q.m2++}q.pdone[id]=1;if(dl&&xp)q.pday=t});
+ psay('Skakmat!',`${NAME[Q.b[m.f].toLowerCase()]} ${sqn(m.f)} ke ${sqn(m.t)} mengunci Raja lawan.`+(xp?` +${xp} XP.`:Z.hint>=2?' Dengan jawaban, belum dapat XP.':' Sudah pernah diselesaikan, tanpa XP baru.'));pRender()}
+$('pHint').onclick=()=>{if(!Z||Z.done)return;const Q=Z.Q,u=Z.z.s[0];
+ const m=Z.step===0&&Z.z.n===2?legal(Q).find(x=>uci(x)===u):legal(Q).find(x=>mated(make(Q,x)));if(!m)return;
+ if(!Z.hint){Z.hsq=m.f;Z.hint=1;psay('Petunjuk',`Coba gerakkan ${NAME[Q.b[m.f].toLowerCase()]} di ${sqn(m.f)}.`)}
+ else{Z.arrow=m;Z.hint=2;psay('Jawaban',`${NAME[Q.b[m.f].toLowerCase()]} ${sqn(m.f)} ke ${sqn(m.t)}.`)}pRender()};
+$('pNext').onclick=()=>loadPuz(nextId(),false);$('pDaily').onclick=()=>loadPuz(dailyId(),true);
+function load(){try{const d=JSON.parse(localStorage.getItem(SAVE));if(!d||!d.moves.length)return false;
+ human=d.human;P=fromFEN(START);hist=[];$('elo').value=d.elo;$('eloV').textContent=d.elo;
+ for(const x of d.moves){const m=legal(P).find(m=>m.f===x.f&&m.t===x.t&&m.pr===x.pr);if(!m)return false;hist.push({P,last,m,r:x.r});P=make(P,m);last=m}
+ credited=!!over();say('Pelatih','Game sebelumnya dilanjutkan.');if(!over()&&P.w!==human)bot();else draw();return true}catch(e){return false}}
+if(!load()){last=null;reset(true)}
+setTab('home');
+
+engUpdate();SF.init().then(engUpdate);
+
+</script>
+</body>
+</html>
