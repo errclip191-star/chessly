@@ -26,12 +26,24 @@ jobs:
           mkdir -p www
           cp index.html www/
           cat > package.json <<'EOF'
-          {"name":"chessly","version":"1.0.0","private":true,"dependencies":{"@capacitor/core":"^6.2.0","@capacitor/cli":"^6.2.0","@capacitor/android":"^6.2.0"}}
+          {"name":"chessly","version":"1.0.0","private":true,"dependencies":{"@capacitor/core":"^6.2.0","@capacitor/cli":"^6.2.0","@capacitor/android":"^6.2.0","stockfish.js":"10.0.2","@fontsource/poppins":"5.1.0"}}
           EOF
           cat > capacitor.config.json <<'EOF'
           {"appId":"id.chessly.app","appName":"Chessly","webDir":"www","server":{"androidScheme":"https"},"backgroundColor":"#123027"}
           EOF
           npm install
+          cp node_modules/stockfish.js/stockfish.js www/stockfish.js
+          mkdir -p www/fonts
+          for w in 400 500 600 700 800; do cp node_modules/@fontsource/poppins/files/poppins-latin-$w-normal.woff2 www/fonts/; done
+          python3 - <<'PY'
+          import re
+          h = open("www/index.html").read()
+          faces = "".join('@font-face{font-family:Poppins;font-weight:%d;font-display:swap;src:url(fonts/poppins-latin-%d-normal.woff2) format("woff2")}' % (w, w) for w in (400, 500, 600, 700, 800))
+          h, n = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>', "<style>" + faces + "</style>", h)
+          assert n == 1, "tautan font tidak ditemukan"
+          open("www/index.html", "w").write(h)
+          PY
+          ls -la www www/fonts
           npx cap add android
           npx cap sync android
 
@@ -82,4 +94,3 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk Chessly.apk
           gh release create "apk-${{ github.run_number }}" Chessly.apk --title "Chessly APK ${{ github.run_number }}" --notes "Unduh Chessly.apk lalu pasang di HP Android."
-
