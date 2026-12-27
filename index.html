@@ -136,11 +136,45 @@ button.act:active{box-shadow:0 1px 0 var(--edge)}
 .botrow .av{width:58px;height:58px;box-shadow:0 0 0 3px var(--gold)}.botrow b{font-size:16px}.botrow small{display:block;line-height:1.35}
 .botx{min-width:0}#elo{width:100%}
 .sq.last{box-shadow:inset 0 0 0 40px #ffd16655}
+/* Versi 12: animasi tombol */
+.ar{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+button.act,.card,#tabs button,.chip,.fl,.link{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .14s cubic-bezier(.3,1.5,.5,1),box-shadow .14s,background-color .2s,color .2s,opacity .2s}
+button.act:active,.card:active{transform:translateY(3px) scale(.975)}
+#tabs button:active{transform:scale(.9)}
+#tabs button.on svg{animation:pop .42s cubic-bezier(.3,1.7,.5,1)}
+#tabs button.on{animation:tabin .3s ease-out}
+@keyframes pop{0%{transform:scale(.6) translateY(3px)}60%{transform:scale(1.22) translateY(-3px)}100%{transform:none}}
+@keyframes tabin{from{background-color:transparent}}
+.rp{position:absolute;border-radius:50%;background:currentColor;opacity:.28;transform:scale(0);pointer-events:none;animation:rp .55s ease-out forwards}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+button.act.main:not(:disabled){animation:glow 2.8s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:none}50%{filter:brightness(1.09)}}
+@media (hover:hover){button.act:hover,.card:hover{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.rp,button.act.main,#tabs button.on,#tabs button.on svg{animation:none}button.act,.card,#tabs button{transition:none}}
+/* Versi 13: layar muat */
+#boot{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 34%,#236b53,#0f2a21 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff6e3;font-family:Poppins,system-ui,sans-serif;transition:opacity .5s,visibility .5s;padding:0 24px}
+#boot.out{opacity:0;visibility:hidden}
+#boot .bw{position:relative;width:140px;height:140px;display:grid;place-items:center}
+#boot .bav{width:108px;height:108px;border-radius:50%;overflow:hidden;background:#2f6b52;animation:bob 1.2s ease-in-out infinite;box-shadow:0 0 0 4px #ffd166}
+#boot .bav svg{display:block;width:100%;height:100%}
+#boot .bring{position:absolute;inset:0;border-radius:50%;border:4px dotted #ffd16699;animation:spin 7s linear infinite}
+@keyframes bob{0%,100%{transform:translateY(4px) scale(1,.97)}50%{transform:translateY(-8px) scale(1,1.03)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#boot .bt{display:flex;font:800 36px Poppins,system-ui,sans-serif;letter-spacing:-.02em;color:#ffd166}
+#boot .bt span{display:inline-block;animation:rise .5s both}
+#boot .bbar{width:210px;height:12px;border-radius:99px;background:rgba(0,0,0,.32);overflow:hidden}
+#boot .bbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffb02e,#ffd166);transition:width .7s ease-out}
+#boot .btip{margin:0;min-height:42px;max-width:270px;text-align:center;font-size:14px;color:#cfe5d8}
+#boot .btip.f{animation:rise .5s both}
+#boot .btum{position:absolute;left:0;right:0;bottom:0;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 8L8 0L16 8Z' fill='%23ffd166' fill-opacity='.4'/%3E%3C/svg%3E") repeat-x;animation:slide 1s linear infinite}
+@keyframes slide{to{background-position:16px 0}}
+@media (prefers-reduced-motion:reduce){#boot .bav,#boot .bring,#boot .btum,#boot .bt span{animation:none}}
 
 body{margin:0}:root{padding-top:env(safe-area-inset-top,0px)}
 </style>
 </head>
 <body>
+<div id="boot" role="status" aria-label="Memuat Chessly"><div class="bw"><div class="bring"></div><div class="bav"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2f6b52"/><ellipse cx="15" cy="20" rx="7" ry="11" transform="rotate(-25 15 20)" fill="#c98a4b"/><ellipse cx="49" cy="20" rx="7" ry="11" transform="rotate(25 49 20)" fill="#c98a4b"/><ellipse cx="15" cy="21" rx="3.5" ry="7" transform="rotate(-25 15 21)" fill="#f1c8a0"/><ellipse cx="49" cy="21" rx="3.5" ry="7" transform="rotate(25 49 21)" fill="#f1c8a0"/><circle cx="32" cy="36" r="21" fill="#dca468"/><ellipse cx="32" cy="46" rx="11" ry="8" fill="#f6e2c8"/><ellipse cx="32" cy="42" rx="3.4" ry="2.4" fill="#3a2616"/><path d="M32 44.5v3M28 49c2 2 6 2 8 0" stroke="#3a2616" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="23.5" cy="33" r="3.6" fill="#2a1a0e"/><circle cx="40.5" cy="33" r="3.6" fill="#2a1a0e"/><circle cx="24.6" cy="31.8" r="1.2" fill="#fff"/><circle cx="41.6" cy="31.8" r="1.2" fill="#fff"/><path d="M17 15L32 8L47 15L32 22Z" fill="#1d2b53"/><path d="M24 18.5v5.5q8 4 16 0v-5.5" fill="#1d2b53"/><path d="M47 15v8" stroke="#ffd166" stroke-width="1.6" stroke-linecap="round"/><circle cx="47" cy="24" r="1.7" fill="#ffd166"/></svg></div></div><div class="bt" aria-hidden="true"><span style="animation-delay:0.00s">C</span><span style="animation-delay:0.06s">h</span><span style="animation-delay:0.12s">e</span><span style="animation-delay:0.18s">s</span><span style="animation-delay:0.24s">s</span><span style="animation-delay:0.30s">l</span><span style="animation-delay:0.36s">y</span></div><div class="bbar"><i></i></div><p class="btip f" id="bTip">Kuasai tengah papan lebih dulu.</p><div class="btum"></div></div>
 <main>
 <header><h1>Chessly</h1><span class="hr"><span id="status" aria-live="polite"></span><button id="gear" class="gear" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
 <section id="home" class="stack"></section>
@@ -151,7 +185,7 @@ body{margin:0}:root{padding-top:env(safe-area-inset-top,0px)}
 <div id="coach" class="coach" aria-live="polite"><div id="tag" class="tag"></div><div id="say"></div></div>
 <div class="row" id="promo" hidden></div>
 <div id="sum" hidden></div>
-<div class="row" id="revBar" hidden><button class="act" id="prev" aria-label="Langkah sebelumnya">◀</button><button class="act main" id="retry">Coba Lagi</button><button class="act" id="next" aria-label="Langkah berikutnya">▶</button><button class="act" id="close">Tutup</button></div>
+<div class="row" id="revBar" hidden><button class="act" id="prev" aria-label="Langkah sebelumnya"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7"/></svg></button><button class="act main" id="retry">Coba Lagi</button><button class="act" id="next" aria-label="Langkah berikutnya"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l8 7-8 7"/></svg></button><button class="act" id="close">Tutup</button></div>
 <div class="row" id="playBar"><button class="act main" id="hint">Petunjuk</button><button class="act" id="undo">Batalkan</button><button class="act" id="review">Ulasan</button></div>
 <div class="row" id="playBar2"><button class="act" id="resign">Menyerah</button><button class="act" id="offer">Tawarkan seri</button></div>
 <div class="row"><button class="act" id="newW">Baru: Putih</button><button class="act" id="newB">Baru: Hitam</button><button class="act" id="snd">Suara: nyala</button></div>
@@ -172,12 +206,12 @@ body{margin:0}:root{padding-top:env(safe-area-inset-top,0px)}
 <div id="lBoard" class="bd"></div>
 <div class="coach" aria-live="polite"><div id="lTag" class="tag"></div><div id="lSay"></div></div>
 <div id="lOpts" hidden></div>
-<div class="row" id="rowA"><button class="act" id="bPrev" aria-label="Langkah sebelumnya">◀</button><button class="act" id="bNext" aria-label="Langkah berikutnya">▶</button><button class="act main" id="bPractice">Latihan</button><button class="act main" id="bHint">Petunjuk</button><button class="act" id="bWatch">Tonton</button></div>
+<div class="row" id="rowA"><button class="act" id="bPrev" aria-label="Langkah sebelumnya"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7"/></svg></button><button class="act" id="bNext" aria-label="Langkah berikutnya"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l8 7-8 7"/></svg></button><button class="act main" id="bPractice">Latihan</button><button class="act main" id="bHint">Petunjuk</button><button class="act" id="bWatch">Tonton</button></div>
 <div class="row" id="rowB"><button class="act" id="bPlay">Coba Lawan Bot</button><button class="act" id="bQuiz">Kuis</button><button class="act" id="bBack">Daftar</button></div>
 <div class="row" id="rowQ" hidden><button class="act main" id="qNext">Lanjut</button><button class="act" id="qBack">Daftar</button></div>
 </div>
 </section>
-<small>Versi 11. Progres dan game tersimpan di perangkat ini. Elo dan skor akurasi masih perkiraan.</small>
+<small>Versi 13. Progres dan game tersimpan di perangkat ini. Elo dan skor akurasi masih perkiraan.</small>
 <small id="eng"></small>
 </main>
 <div id="resBox" class="modal" hidden></div>
@@ -345,7 +379,7 @@ async function bestLines(P){
 
 
 const $=id=>document.getElementById(id),NAME={p:'Pion',n:'Kuda',b:'Gajah',r:'Benteng',q:'Menteri',k:'Raja'};
-const SETK='chessly-set';let SET={mode:'auto',bidak:'klasik',tos:true,snd:true};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)))}catch(e){}
+const SETK='chessly-set';let SET={mode:'auto',bidak:'klasik',tos:true,snd:true,mus:true};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)))}catch(e){}
 const BASE='<rect x="11" y="35.5" width="23" height="4" rx="2"/>';
 const SHAPE={
 p:'<circle cx="22.5" cy="12.5" r="5.2"/><path d="M17.8 19h9.4l-1.6 4.2c3.6 2.4 5.6 6.2 5.6 12.3H13.8c0-6.1 2-9.9 5.6-12.3z"/>'+BASE,
@@ -371,7 +405,7 @@ const sqn=s=>'abcdefgh'[s%8]+(8-(s>>3));
 let P,human=true,hist,sel=-1,last=null,arrow=null,busy=false,gen=0,sound=true,ac,view=null,promo=null,tab='home',credited=true,endNote='';
 const SAVE='chessly-game';
 function save(){try{localStorage.setItem(SAVE,JSON.stringify({human,elo:+$('elo').value,moves:hist.map(h=>({f:h.m.f,t:h.m.t,pr:h.m.pr,r:h.r}))}))}catch(e){}}
-function beep(f,d=.08){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function beep(f,d){if(!sound)return;AUD.sfx(f===200?'bad':f===880?'good':f===700?'check':f===220?'cap':'move')}
 const key=p=>p.b.join(',')+p.w+p.c+p.ep;
 function over(){if(endNote)return endNote;if(!legal(P).length)return inCheck(P)?(P.w===human?'Skakmat. Bot menang.':'Skakmat. Anda menang!'):'Seri: pat.';
  if(P.half>=100)return'Seri: 50 langkah.';
@@ -529,6 +563,50 @@ function setTab(t){tab=t;for(const k of['home','play','puz','learn','set','stat'
 function applyMode(){const m=SET.mode||'auto',dk=m==='gelap'||(m!=='terang'&&!matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.mode=dk?'gelap':'terang';const t=document.querySelector('meta[name=theme-color]');if(t)t.content=dk?'#123027':'#f7f2e5'}
 try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if((SET.mode||'auto')==='auto'){applyMode();if(tab==='play'||tab==='home')try{draw()}catch(e){}}})}catch(e){}
 function applySet(){applyMode();sound=SET.snd!==false;$('snd').textContent='Suara: '+(sound?'nyala':'mati');try{localStorage.setItem(SETK,JSON.stringify(SET))}catch(e){}}
+
+const B0=performance.now(),BTIPS=["Kuasai tengah papan lebih dulu.", "Bentengkan raja sebelum menyerang.", "Kembangkan kuda dan gajah sebelum menteri.", "Sebelum melangkah, lihat apa yang mau dilakukan lawan."];let bi=0;
+const bTimer=setInterval(()=>{const e=document.getElementById('bTip');if(!e)return;bi=(bi+1)%BTIPS.length;e.classList.remove('f');void e.offsetWidth;e.textContent=BTIPS[bi];e.classList.add('f')},1600);
+function bootSet(p){const i=document.querySelector('#boot .bbar i');if(i)i.style.width=p+'%'}
+let bootGone=false;
+function bootDone(){if(bootGone)return;bootGone=true;const left=Math.max(0,2300-(performance.now()-B0));setTimeout(()=>{bootSet(100);setTimeout(()=>{const b=document.getElementById('boot');clearInterval(bTimer);if(!b)return;b.classList.add('out');setTimeout(()=>b.remove(),700)},450)},left)}
+requestAnimationFrame(()=>bootSet(25));setTimeout(()=>bootSet(55),800);setTimeout(()=>bootSet(80),1600);setTimeout(bootDone,8000);
+/* ---- Suara: efek sintetis dan musik gamelan pelan (tanpa berkas audio) ---- */
+const AUD=(()=>{let c,sg,mg,dl,timer=0,step=0,nxt=0,on=false;
+ function ctx(){if(!c){try{c=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
+  const cp=c.createDynamicsCompressor();cp.connect(c.destination);
+  sg=c.createGain();sg.gain.value=.9;sg.connect(cp);mg=c.createGain();mg.gain.value=0;mg.connect(cp);
+  dl=c.createDelay(1);dl.delayTime.value=.34;const fb=c.createGain();fb.gain.value=.34;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2000;dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(mg)}
+  if(c.state==='suspended')c.resume();return c}
+ function tone(f,t,d,ty,g,to,f2){const o=c.createOscillator(),e=c.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.006);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(to||sg);o.start(t);o.stop(t+d+.05)}
+ function noise(t,d,fc,g){const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
+  const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;f.Q.value=1.1;const e=c.createGain();e.gain.value=g;s.connect(f);f.connect(e);e.connect(sg);s.start(t)}
+ function bell(f,t,g,d,to){tone(f,t,d,'sine',g,to||sg);tone(f*2.76,t,d*.35,'sine',g*.3,to||sg)}
+ const FX={
+  move(t){noise(t,.05,950,.55);tone(150,t,.09,'sine',.5,sg,85)},
+  cap(t){noise(t,.09,1400,.9);tone(115,t,.12,'sine',.75,sg,70);noise(t+.07,.05,1800,.4)},
+  check(t){bell(880,t,.2,.5);bell(1175,t+.11,.2,.6)},
+  good(t){[784,988,1175].forEach((f,i)=>tone(f,t+i*.07,.2,'triangle',.18))},
+  bad(t){tone(230,t,.24,'sawtooth',.16,sg,140)},
+  win(t){[523,659,784,1047].forEach((f,i)=>bell(f,t+i*.12,.22,.9))},
+  lose(t){[392,330,262].forEach((f,i)=>tone(f,t+i*.22,.5,'sine',.2))},
+  tap(t){tone(1250,t,.03,'sine',.1)}};
+ const SC=d=>261.63*Math.pow(2,d/5);
+ const PAT=[[2,3,4,3,2,1,0,1],[4,3,2,3,4,2,3,1],[0,1,2,1,0,4,3,4]],ORD=[0,1,0,2];
+ function note(k,t){const ph=ORD[(k>>4)%4],i=k%8,d=PAT[ph][i],oct=(d===0&&i>3)?2:1,f=SC(d)*oct;
+  bell(f,t,.5,1.9,mg);bell(f,t,.25,1.9,dl);
+  if(Math.random()<.65){const e=(d+1+(Math.random()<.5?1:0))%5;bell(SC(e)*2,t+.31,.2,.9,mg)}
+  if(k%16===0){tone(98,t,3.2,'sine',.8,mg);tone(196.5,t,2.4,'sine',.25,mg)}else if(k%8===4)tone(196,t,1.6,'sine',.3,mg)}
+ function sched(){if(!c||!on)return;while(nxt<c.currentTime+.7){note(step,nxt);nxt+=.64;step++}}
+ return{
+  unlock(){ctx()},
+  sfx(n){if(!ctx())return;try{FX[n](c.currentTime+.005)}catch(e){}},
+  music(v){if(!ctx())return;const want=!!v&&!document.hidden;
+   if(want&&!on){on=true;nxt=c.currentTime+.1;if(c.state==='suspended')c.resume();mg.gain.cancelScheduledValues(c.currentTime);mg.gain.setTargetAtTime(.2,c.currentTime,.8);timer=setInterval(sched,200);sched()}
+   else if(!want&&on){on=false;clearInterval(timer);mg.gain.cancelScheduledValues(c.currentTime);mg.gain.setTargetAtTime(0,c.currentTime,.25)}}}})();
+function musicSync(){if(SET.mus!==false)AUD.music(true);else AUD.music(false)}
+document.addEventListener('pointerdown',()=>{AUD.unlock();musicSync()},{passive:true});
+document.addEventListener('visibilitychange',()=>{try{musicSync()}catch(e){}});
 let rsx=0;
 function renderStat(){const p=prof(),a=arsip(),W=a.filter(x=>x.r==='win').length,Lo=a.filter(x=>x.r==='loss').length,Dr=a.length-W-Lo,sc=a.filter(x=>x.acc).slice(0,10).reverse();
  const tot={},dn={};PZ.forEach((z,i)=>{const k=z.tg[0];tot[k]=(tot[k]||0)+1;if(p.pdone[i])dn[k]=(dn[k]||0)+1});
@@ -552,13 +630,14 @@ function renderSet(){$('status').textContent='Pengaturan';
 <div class="bd pv">${row(0)}${row(1)}</div>
 <h3>Permainan</h3>
 <label class="tg"><input type="checkbox" id="sTos"${SET.tos!==false?' checked':''}> Tampilkan titik langkah yang boleh</label>
-<label class="tg"><input type="checkbox" id="sSnd"${SET.snd!==false?' checked':''}> Suara</label>
+<label class="tg"><input type="checkbox" id="sSnd"${SET.snd!==false?' checked':''}> Efek suara</label>
+<label class="tg"><input type="checkbox" id="sMus"${SET.mus!==false?' checked':''}> Musik latar</label>
 <h3>Data</h3><button class="act" id="sReset">Hapus semua progres</button><small class="hi">Menghapus XP, lencana, riwayat, dan game berjalan di perangkat ini.</small>
 <h3>Progres</h3><button class="act" id="sStat">Lihat statistik</button>
 <h3>Tentang</h3><small class="hi">Chessly, game belajar catur berbahasa Indonesia. Progres tersimpan di perangkat ini.</small>
 <button class="act" id="sBack">Kembali</button>`;
  document.querySelectorAll('#set [data-m]').forEach(b=>b.onclick=()=>{SET.mode=b.dataset.m;applySet();renderSet()});document.querySelectorAll('#set [data-b]').forEach(b=>b.onclick=()=>{SET.bidak=b.dataset.b;applySet();renderSet()});
- $('sTos').onchange=e=>{SET.tos=e.target.checked;applySet()};$('sSnd').onchange=e=>{SET.snd=e.target.checked;applySet()};
+ $('sTos').onchange=e=>{SET.tos=e.target.checked;applySet()};$('sSnd').onchange=e=>{SET.snd=e.target.checked;applySet()};$('sMus').onchange=e=>{SET.mus=e.target.checked;applySet();musicSync()};
  $('sBack').onclick=()=>setTab('home');$('sStat').onclick=()=>setTab('stat');
  $('sReset').onclick=()=>{if(!rsx){$('sReset').textContent='Yakin hapus semua? Ketuk lagi';rsx=setTimeout(()=>{rsx=0;const b=$('sReset');if(b)b.textContent='Hapus semua progres'},3500);return}
   try{[PKEY,SAVE,LKEY,AKEY,'chessly_pf',SETK].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}}
@@ -619,7 +698,7 @@ function lRender(){const{l}=L,q=L.mode==='quiz',m=L.mode,Q=q&&L.qi<l.quiz.length
  $('bPractice').hidden=m==='practice';$('bPractice').textContent=m==='done'?'Latihan lagi':'Latihan';
  $('bHint').hidden=m!=='practice';$('bWatch').hidden=m==='watch';lStatus()}
 function lStep(d){const{l}=L;L.mode='watch';L.n=Math.max(0,Math.min(l.steps.length,L.n+d));L.arrow=L.n?l.mv[L.n-1]:null;L.sel=-1;
- if(!L.n)lsay(l.name,l.blurb+' Tekan ▶ untuk melihat langkahnya satu per satu.');
+ if(!L.n)lsay(l.name,l.blurb+' Tekan tombol panah kanan untuk melihat langkahnya satu per satu.');
  else{const i=L.n-1;lsay(stepName(l,i),l.steps[i].t+(L.n===l.steps.length?' Pembukaan selesai! Coba Latihan, Kuis, atau lawan bot.':''),mine(l,i)?'--acc':'--mut');if(d)beep(440,.05)}
  lRender()}
 function lOpp(){const{l}=L;while(L.n<l.steps.length&&!mine(l,L.n)){L.note='Lawan: '+l.steps[L.n].t;L.n++}if(L.n>=l.steps.length)L.mode='done'}
@@ -692,7 +771,7 @@ function openArchive(i){const a=arsip()[i];if(!a)return;if(hist.length&&!over())
  endNote=a.e||'Game selesai.';credited=true;$('resBox').hidden=true;setTab('play');say('Pelatih','Game lama dibuka untuk diulas.');draw();if(hist.length)$('review').onclick()}
 const fmtD=t=>new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short'});
 function histHTML(){const a=arsip().slice(0,8);return'<h3>Riwayat game</h3>'+(a.length?`<div class="stack">${a.map((x,i)=>`<button class="card hrow" data-ar="${i}"><b>${x.r==='win'?'Menang':x.r==='loss'?'Kalah':'Seri'}</b><small>${fmtD(x.t)} · ${x.h?'Putih':'Hitam'} · ${botName(x.elo)} ·  ${Math.ceil(x.n/2)} langkah${x.acc?' · Akurasi '+x.acc+'%':''}</small></button>`).join('')}</div>`:'<small class="hi">Belum ada game yang selesai.</small>')}
-function showResult(e,r,xp){const rs=hist.filter(h=>h.r).map(h=>h.r),acc=accOf(rs),title=r==='win'?'Kamu menang!':r==='loss'?'Kamu kalah':'Seri';
+function showResult(e,r,xp){if(sound)AUD.sfx(r==='win'?'win':r==='loss'?'lose':'good');const rs=hist.filter(h=>h.r).map(h=>h.r),acc=accOf(rs),title=r==='win'?'Kamu menang!':r==='loss'?'Kamu kalah':'Seri';
  setTimeout(()=>{if(!credited||view||tab!=='play'||!over())return;
   $('resBox').innerHTML=`<div class="rb" role="dialog" aria-label="Hasil game"><div class="av big">${AVS[Math.min(1400,Math.max(400,Math.round(+$('elo').value/100)*100))]||AVS[800]}</div><h2>${title}</h2><small class="hi">${e}</small>
 <div class="tiles"><div><b>${Math.ceil(hist.length/2)}</b><small>Langkah</small></div><div><b>${rs.length?acc+'%':'-'}</b><small>Akurasi</small></div><div><b>+${xp}</b><small>XP</small></div></div>${rs.length?`<div class="ccs">${chips(counts(rs))}</div>`:''}
@@ -800,11 +879,13 @@ function load(){try{const d=JSON.parse(localStorage.getItem(SAVE));if(!d||!d.mov
  human=d.human;P=fromFEN(START);hist=[];$('elo').value=d.elo;setEloV(d.elo);
  for(const x of d.moves){const m=legal(P).find(m=>m.f===x.f&&m.t===x.t&&m.pr===x.pr);if(!m)return false;const rr=x.r;if(rr&&!rr.cls){const l=rr.loss;rr.cls=l<8?'terbaik':l<30?'bagus':l<90?'kurang':l<220?'kesalahan':'blunder';rr.tag=CLS[rr.cls][0];rr.c=CLS[rr.cls][1]}hist.push({P,last,m,r:rr});P=make(P,m);last=m}
  credited=!!over();say('Pelatih','Game sebelumnya dilanjutkan.');if(!over()&&P.w!==human)bot();else draw();return true}catch(e){return false}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button.act,.card,#tabs button,.chip,.fl');if(!b||b.disabled)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,x=document.createElement('span');x.className='rp';x.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(x);setTimeout(()=>x.remove(),600)},{passive:true});
+document.addEventListener('pointerdown',e=>{if(sound&&e.target.closest('button.act,.card,#tabs button,.chip,.fl'))AUD.sfx('tap')},{passive:true});
 applySet();document.querySelectorAll('.coach').forEach(c=>{const b=document.createElement('div');b.className='bub';while(c.firstChild)b.appendChild(c.firstChild);const a=document.createElement('div');a.className='av';a.innerHTML=AVM;c.append(a,b)});setEloV($('elo').value);
 if(!load()){last=null;reset(true)}
 setTab('home');
 
-engUpdate();SF.init().then(engUpdate);
+engUpdate();const sfp=SF.init();sfp.then(engUpdate);Promise.race([sfp.catch(()=>0),new Promise(r=>setTimeout(r,4500))]).then(bootDone);
 
 </script>
 </body>
