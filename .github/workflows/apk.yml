@@ -1,1 +1,85 @@
+name: Buat APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Siapkan proyek Capacitor
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cat > package.json <<'EOF'
+          {"name":"chessly","version":"1.0.0","private":true,"dependencies":{"@capacitor/core":"^6.2.0","@capacitor/cli":"^6.2.0","@capacitor/android":"^6.2.0"}}
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {"appId":"id.chessly.app","appName":"Chessly","webDir":"www","server":{"androidScheme":"https"},"backgroundColor":"#123027"}
+          EOF
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Pasang ikon, layar pembuka, mode tegak
+        run: |
+          pip install pillow
+          echo "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAAAwFBMVEWcmpcuYlJrYFlVVDgZRDTatWWSdlDq3csRVCSrnFwkSzcjMVIAYF8MPDhINCIZRDTr1LYpKilriFfozGaHaTvHs5wAAHEUHxpAPkgA/wAaRTUualHbo2j+0mYcKlIAAAD24sjJikr9/f33zWTwyKEpGQ0OPDHkqGpNdlM5JRXvxpu0p1oWFBLNuGEMCgqMiFOSlVVueU1UakNwhVguKyzGq1jLy8vNnGTmuYrr6+rPlFUlSzdJRlOxhUwVLCOslGRtKLCYAAAAQHRSTlP/////o////xj/5f8DC/9e////////Aqf/Af7/////AP///v///////////////v///////v/////+//////7/FX813QAAEaxJREFUeNrVXQl3qroWjqgoWsf23Pee2mMVBRSctc71//+rF+YEkpAAbb173dX2XBH2lz1mJ2SDIZ0aL/bPaqtVqtV6P061WqnVqtocvDQYTALaB1Wb+wbkvferBFHY7L9UBQHYX6i2Sr2noJItCBoEMgA4+tUn4d7DUHWY4gTQeDb2fQgNXgk8H/s+BA4AUFCt3pNSi6BHIMb/cw5/IIQGG0D1eYffF0KVAQB+Vuo9OZWYEmg8Pf8QQYMG4LnVHzOEF7IEGrXev4JqDbIEGqXev4RQLQJh9vOv4d/WopcogMbwX8S/7YsaOIBG3v5fi1He8aCBS6CaI+e9a6243azWimmahwP8oaxXm22xdu3liKOKSeDlpZYP873adqOUy+o7gdRyWdlsa718QNReXkIALzkokMP8+hCwrkYo+P+HdT4gWm40APkokNYrrjzmEWZjMvA+Ug+rYk/LR4mAI4BSZu7LLmfvHOReVM6MoeSIADgpRCbVuW4O7vC+c5N77WFzzaRKTkoBsglA04prNT70Kn3ksX+q62IGCCUXQDW9ALTe1oyOPWrFC49QG47Kwdym1yTIOgSQWgCQ/QPOkm/FirLedQ2jH5BhGLv1WvFtGP/GITUEWwQgtQvSIuw7f6kLZYcwHiUIY6G+x7522GqpHRFImURoNRPTF/sHZL7QT6QCBPEe/a5Z01ImFCCVBmnXlRqxysXa6HOT4WJAIKirq5ZGh/4BaTRI25Zx9l8VAe59DK84hHIaPbKNuCU+/OuQffv3YtdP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" | base64 -d > icon.png
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image
+          ic = Image.open("icon.png").convert("RGBA")
+          for d, s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
+              p = "android/app/src/main/res/mipmap-" + d
+              for n in ("ic_launcher.png","ic_launcher_round.png","ic_launcher_foreground.png"):
+                  ic.resize((s, s), Image.LANCZOS).save(os.path.join(p, n))
+          for f in glob.glob("android/app/src/main/res/mipmap-anydpi-v26/*.xml"):
+              os.remove(f)
+          for f in glob.glob("android/app/src/main/res/drawable*/splash.png"):
+              w, h = Image.open(f).size
+              bg = Image.new("RGBA", (w, h), (18, 48, 39, 255))
+              k = int(min(w, h) * 0.4)
+              bg.paste(ic.resize((k, k), Image.LANCZOS), ((w - k) // 2, (h - k) // 2))
+              bg.convert("RGB").save(f)
+          PY
+          sed -i 's|android:name=".MainActivity"|android:name=".MainActivity" android:screenOrientation="portrait"|' android/app/src/main/AndroidManifest.xml
+          sed -i "s|versionCode 1|versionCode ${{ github.run_number }}|; s|versionName \"1.0\"|versionName \"1.0.${{ github.run_number }}\"|" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
+      - name: Pakai kunci penanda tangan (jika ada)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Memakai kunci dari Secrets."
+          else
+            echo "Kunci belum diatur, memakai kunci sementara."
+          fi
+
+      - name: Bangun APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Terbitkan APK di Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Chessly.apk
+          gh release create "apk-${{ github.run_number }}" Chessly.apk --title "Chessly APK ${{ github.run_number }}" --notes "Unduh Chessly.apk lalu pasang di HP Android."
 
